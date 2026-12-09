@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Say It Straight</title>
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --muted:#5a5a5a;
+    --line:#d9d9d9;
+    --panel:#f5f5f5;
+    --crimson:#9B1B30;
+    --crimson-dark:#7d1425;
+    --gold:#C9A227;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:#ffffff;
+    line-height:1.45;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px;}
+  header.site-head{text-align:center;padding:12px 0 4px;}
+  header.site-head .brand{font-size:12px;letter-spacing:2px;color:var(--muted);font-weight:700;}
+  header.site-head h1{font-size:32px;margin:6px 0 2px;}
+  header.site-head .creed{font-size:17px;color:var(--crimson);font-weight:600;margin:0;}
+  .view{display:none;}
+  .view.active{display:block;}
+  .card{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:18px;
+    margin:18px 0;
+    background:#fff;
+  }
+  .card .mode{
+    display:inline-block;
+    font-size:12px;font-weight:700;letter-spacing:1px;
+    color:#fff;background:var(--ink);
+    padding:4px 10px;border-radius:999px;
+    text-transform:uppercase;
+  }
+  .card .mode-note{font-size:13px;color:var(--muted);margin-left:8px;}
+  .card h2{font-size:24px;margin:12px 0 6px;}
+  .card .why{color:var(--muted);margin:0 0 14px;}
+  .starter{
+    background:var(--panel);
+    border-left:4px solid var(--gold);
+    padding:12px 14px;border-radius:6px;
+    font-size:17px;
+  }
+  .starter .label{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--muted);display:block;margin-bottom:4px;}
+  .btn{
+    display:block;width:100%;
+    border:none;border-radius:10px;
+    padding:15px 18px;
+    font-size:17px;font-weight:700;
+    cursor:pointer;text-align:center;
+    text-decoration:none;
+    margin:12px 0;
+  }
+  .btn-primary{background:var(--crimson);color:#fff;}
+  .btn-primary:active{background:var(--crimson-dark);}
+  .btn-quiet{background:#fff;color:var(--ink);border:1px solid var(--line);}
+  .btn-dark{background:var(--ink);color:#fff;}
+  .mic-btn{
+    width:110px;height:110px;border-radius:50%;
+    margin:18px auto;display:block;
+    background:var(--crimson);color:#fff;
+    border:none;font-size:15px;font-weight:700;cursor:pointer;
+    padding:10px;
+  }
+  .mic-btn.listening{background:var(--crimson-dark);outline:4px solid #e8b7bf;}
+  .mic-note{text-align:center;color:var(--muted);font-size:14px;min-height:20px;}
+  textarea{
+    width:100%;min-height:110px;
+    border:1px solid var(--line);border-radius:10px;
+    padding:12px;font-size:16px;font-family:inherit;
+    margin-top:8px;
+  }
+  label.field-label{font-weight:600;font-size:15px;display:block;margin-top:16px;}
+  .privacy{font-size:13px;color:var(--muted);text-align:center;margin:14px 0 0;}
+  .how{border-top:1px solid var(--line);margin-top:26px;padding-top:16px;}
+  .how h3{margin:0 0 8px;font-size:16px;}
+  .how p{margin:6px 0;font-size:15px;}
+  .how .k{font-weight:700;}
+  .panel{
+    background:var(--panel);border-radius:12px;
+    padding:16px 18px;margin:18px 0;
+  }
+  .panel h3{margin:0 0 10px;font-size:16px;}
+  .panel .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #e4e4e4;font-size:15px;}
+  .panel .row:last-child{border-bottom:none;}
+  .panel .row .v{font-weight:700;}
+  .bar{height:10px;background:#e2e2e2;border-radius:5px;overflow:hidden;margin:4px 0 12px;}
+  .bar > div{height:100%;background:var(--crimson);}
+  .bar.empathy > div{background:var(--gold);}
+  .score-line{display:flex;justify-content:space-between;font-size:15px;font-weight:600;}
+  .verdict{font-size:24px;font-weight:800;text-align:center;margin:10px 0 4px;}
+  .guidance{font-size:16px;background:var(--panel);border-radius:10px;padding:14px 16px;}
+  .spoken{font-size:16px;line-height:1.6;}
+  .spoken mark{background:#f6d9de;color:inherit;padding:0 2px;border-radius:3px;}
+  .straight-box{border:1px solid var(--line);border-left:4px solid var(--crimson);border-radius:6px;padding:12px 14px;font-size:17px;}
+  .small{font-size:14px;color:var(--muted);}
+  .center{text-align:center;}
+  table.report{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px;}
+  table.report th, table.report td{border:1px solid var(--line);padding:6px 8px;text-align:left;}
+  table.report th{background:var(--panel);}
+  .report-head h2{margin:4px 0;}
+  @media print{
+    .view{display:none !important;}
+    #reportView{display:block !important;}
+    header.site-head, .no-print{display:none !important;}
+    .wrap{max-width:none;padding:0;}
+    body{font-size:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site-head">
+    <div class="brand">POWERTIES</div>
+    <h1>Say It Straight</h1>
+    <p class="creed">Say it true. Say it like they matter.</p>
+  </header>
+
+  <!-- START VIEW -->
+  <section id="startView" class="view active">
+    <div class="card">
+      <span class="mode" id="startMode">Mode</span><span class="mode-note" id="startModeNote"></span>
+      <h2 id="startMoment">Today's drill</h2>
+      <p class="why" id="startWhy"></p>
+      <div class="starter"><span class="label">START HERE, THEN MAKE IT YOURS</span><span id="startStarter"></span></div>
+      <button class="btn btn-primary" id="startBtn">Start today's drill</button>
+      <p class="privacy">Nothing you say is recorded or sent anywhere. Scoring happens on this device, and your scores stay on this device.</p>
+    </div>
+
+    <div class="panel" id="progressPanel">
+      <h3>Your progress</h3>
+      <div id="progressBody"></div>
+    </div>
+
+    <button class="btn btn-quiet" id="reportBtn">My report</button>
+
+    <div class="how">
+      <h3>How this works</h3>
+      <p><span class="k">Fear words:</span> drop them. Just, maybe, and sorry but make a true sentence sound unsure.</p>
+      <p><span class="k">Tact words:</span> choose them. They help a hard truth land without a fight.</p>
+      <p><span class="k">Truth words:</span> required. An honest estimate names what is not known yet.</p>
+      <p>You are scored on two things at once: how direct you were, and whether the person could feel that they matter. One without the other is only half the skill.</p>
+    </div>
+  </section>
+
+  <!-- DRILL VIEW -->
+  <section id="drillView" class="view">
+    <div class="card">
+      <span class="mode" id="drillMode">Mode</span><span class="mode-note" id="drillModeNote"></span>
+      <h2 id="drillMoment"></h2>
+      <p class="why" id="drillWhy"></p>
+      <div class="starter"><span class="label">START HERE, THEN MAKE IT YOURS</span><span id="drillStarter"></span></div>
+    </div>
+
+    <button class="mic-btn" id="micBtn">Tap to speak</button>
+    <p class="mic-note" id="micNote"></p>
+
+    <label class="field-label" for="transcript">Or type what you said</label>
+    <textarea id="transcript" placeholder="Your words go here. Say the whole thing, the way you would say it to their face."></textarea>
+
+    <button class="btn btn-primary" id="scoreBtn">Score what I said</button>
+    <button class="btn btn-quiet" id="drillBackBtn">Back</button>
+    <p class="privacy">Your voice is never recorded or stored. The words are scored on this device only, and only your scores are kept, on this device.</p>
+  </section>
+
+  <!-- RESULTS VIEW -->
+  <section id="resultsView" class="view">
+    <p class="verdict" id="verdictLine"></p>
+    <p class="center small" id="attemptLine"></p>
+
+    <div class="score-line"><span>Directness</span><span id="directScore">0</span></div>
+    <div class="bar"><div id="directBar" style="width:0%"></div></div>
+    <div class="score-line"><span>Empathy</span><span id="empathyScore">0</span></div>
+    <div class="bar empathy"><div id="empathyBar" style="width:0%"></div></div>
+    <p><strong>Fear words:</strong> <span id="fearCount">0</span></p>
+
+    <p class="guidance" id="guidanceText"></p>
+
+    <h3>What you said</h3>
+    <p class="spoken" id="highlightedText"></p>
+
+    <h3>The straight version</h3>
+    <div class="straight-box" id="straightText"></div>
+
+    <p class="small" id="cardTrendLine"></p>
+    <p class="small" id="streakLine"></p>
+
+    <button class="btn btn-primary" id="againBtn">Say it again</button>
+    <button class="btn btn-quiet" id="doneBtn">Done for today</button>
+    <a class="btn btn-dark" href="https://powerties-apps.vercel.app/">Explore the other PowerTies apps</a>
+  </section>
+
+  <!-- REPORT VIEW -->
+  <section id="reportView" class="view">
+    <div class="report-head">
+      <div class="brand" style="font-size:12px;letter-spacing:2px;color:var(--muted);font-weight:700;">POWERTIES</div>
+      <h2>Say It Straight: My Report</h2>
+      <p class="small" id="reportRange"></p>
+    </div>
+    <div id="reportBody"></div>
+    <p class="small">This report was made on your device. PowerTies never sees it.</p>
+    <button class="btn btn-primary no-print" id="saveReportBtn">Save my report</button>
+    <button class="btn btn-quiet no-print" id="reportBackBtn">Back</button>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+// PURE-START
+var FEAR_PHRASES = [
+  "i was just wondering", "whenever you get a chance", "no worries if not",
+  "i think maybe", "a little bit", "if that's ok", "sorry but",
+  "kind of", "sort of", "possibly", "hopefully", "i guess",
+  "maybe", "just"
+];
+var TACT_MARKERS = [
+  "help me understand", "i will make room", "you can count on",
+  "i appreciate", "thank you", "for your", "together", "because", "i know"
+];
+var TRUTH_MARKERS = [
+  "the unknown is", "based on", "as of now", "depends on",
+  "right now", "estimate", "expected"
+];
+
+function escapeRegExp(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+function phraseRegex(phrase, global){
+  var pat = "\\b" + escapeRegExp(phrase).replace(/\s+/g, "\\s+") + "\\b";
+  return new RegExp(pat, global ? "gi" : "i");
+}
+
+// Find matched phrases, longest first, without double counting overlaps.
+function findMatches(text, phrases){
+  var work = " " + String(text).toLowerCase() + " ";
+  var found = [];
+  var sorted = phrases.slice().sort(function(a,b){ return b.length - a.length; });
+  for (var i = 0; i < sorted.length; i++){
+    var re = phraseRegex(sorted[i], true);
+    var m;
+    while ((m = re.exec(work)) !== null){
+      found.push(sorted[i]);
+      var blank = new Array(m[0].length + 1).join(" ");
+      work = work.substring(0, m.index) + blank + work.substring(m.index + m[0].length);
+      re.lastIndex = m.index + m[0].length;
+    }
+  }
+  return found;
+}
+
+function isStraightMode(mode){ return mode === "Straight" || mode === "Straight, with heart"; }
+
+function analyze(text, mode){
+  var trimmed = String(text).trim();
+  var fear = findMatches(trimmed, FEAR_PHRASES);
+  var tact = findMatches(trimmed, TACT_MARKERS);
+  var truth = findMatches(trimmed, TRUTH_MARKERS);
+  var directness = 100 - 12 * fear.length;
+  var endedAsQuestion = /\?\s*$/.test(trimmed);
+  if (endedAsQuestion && isStraightMode(mode)) directness -= 10;
+  if (directness < 0) directness = 0;
+  var empathy = 40 + 15 * tact.length;
+  if (empathy > 100) empathy = 100;
+
+  var verdict;
+  var direct = directness >= 70;
+  var warm = empathy >= 60;
+  if (direct && warm) verdict = "Direct, and they can feel it.";
+  else if (direct && !warm) verdict = "Direct, but cold.";
+  else if (!direct && warm) verdict = "Kind, but hiding.";
+  else verdict = "Hiding, and they can tell.";
+
+  var guidance = "";
+  if (mode === "Land it"){
+    if (empathy < 60){
+      guidance = "The truth was there, but the human part was thin. Add one line that shows you are on their side before you land the point. Try \"I know this is not easy to hear\" or \"we will work on it together\". Then say it again.";
+    } else {
+      guidance = "Direct, and it landed soft. That is the whole skill: the truth, carried by a person who clearly cares.";
+    }
+  } else if (mode === "Be exact"){
+    if (truth.length === 0){
+      guidance = "You stated that estimate like a promise. Add the honest qualifier: name what you know and what is still unknown. Try \"based on what I can see\" and \"the unknown is\" the part you cannot control. People trust an estimate with its edges showing.";
+    } else {
+      guidance = "An estimate with its edges showing. You named what is known and what is not. People trust that more, not less.";
+    }
+  } else {
+    if (fear.length > 0){
+      guidance = "You used " + fear.length + " fear word" + (fear.length === 1 ? "" : "s") + ". Each one asks permission you do not need. Read the straight version below, then say it again out loud.";
+    } else {
+      guidance = "Clean. No fear words. You said the thing itself, not an apology for the thing.";
+    }
+  }
+  var notes = [guidance];
+  if (endedAsQuestion && isStraightMode(mode)){
+    notes.push("It also ended as a question. A straight statement ends flat, like a period in your voice.");
+  }
+
+  return {
+    fear: fear, fearCount: fear.length,
+    tact: tact, truth: truth,
+    directness: directness, empathy: empathy,
+    verdict: verdict, guidance: notes.join(" "),
+    suggestions: notes,
+    score: Math.round((directness + empathy) / 2)
+  };
+}
+
+function straightVersion(text){
+  var out = String(text);
+  var sorted = FEAR_PHRASES.slice().sort(function(a,b){ return b.length - a.length; });
+  for (var i = 0; i < sorted.length; i++){
+    out = out.replace(phraseRegex(sorted[i], true), " ");
+  }
+  out = out.replace(/\s+([,.!?])/g, "$1");
+  out = out.replace(/\s{2,}/g, " ").replace(/^\s+|\s+$/g, "");
+  out = out.replace(/^[,.\s]+/, "");
+  if (out.length) out = out.charAt(0).toUpperCase() + out.slice(1);
+  return out;
+}
+
+function dateStr(d){
+  var m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (day < 10 ? "0" + day : day);
+}
+
+function nextStreak(state, today){
+  var s = { current: state.current || 0, best: state.best || 0, lastPlayed: state.lastPlayed || "" };
+  if (s.lastPlayed === today) return s;
+  var y = new Date(); y.setDate(y.getDate() - 1);
+  if (s.lastPlayed === dateStr(y)) s.current += 1; else s.current = 1;
+  if (s.current > s.best) s.best = s.current;
+  s.lastPlayed = today;
+  return s;
+}
+
+function avg(nums){
+  if (!nums.length) return 0;
+  var t = 0; for (var i = 0; i < nums.length; i++) t += nums[i];
+  return t / nums.length;
+}
+
+function fearTrend(history){
+  if (!history.length) return null;
+  var fears = history.map(function(h){ return h.fear; });
+  var head = fears.slice(0, Math.min(3, fears.length));
+  var tail = fears.slice(Math.max(0, fears.length - 3));
+  return { early: avg(head), late: avg(tail) };
+}
+
+function lessonScore(h){
+  if (typeof h.score === "number") return h.score;
+  return Math.round((h.directness + h.empathy) / 2);
+}
+// PURE-END
+
+var CARDS = [
+  { moment: "Say your price", mode: "Straight", modeNote: "",
+    why: "If you flinch at your own price, they will too.",
+    starter: "The price for this is five thousand dollars." },
+  { moment: "Ask for the sale", mode: "Straight", modeNote: "",
+    why: "The ask you never make is the sale you never get.",
+    starter: "I would like us to start this week. Will you sign on today?" },
+  { moment: "The collection call", mode: "Straight, with heart", modeNote: "ask for money you are owed",
+    why: "Money you earned and never collect is a gift you never meant to give.",
+    starter: "I am calling about the invoice from last month. It is still open, and I need a date for payment." },
+  { moment: "Ask for a referral", mode: "Straight", modeNote: "",
+    why: "Happy customers stay quiet unless somebody asks them not to.",
+    starter: "Who do you know that needs this too? I will take good care of them." },
+  { moment: "The hard no to the wrong job", mode: "Straight", modeNote: "",
+    why: "Every wrong yes steals a week from the right work.",
+    starter: "I am not the right fit for this one, and I will not take your money for a job I cannot do well." },
+  { moment: "Correcting someone who works for you", mode: "Land it", modeNote: "tact required",
+    why: "A correction that humiliates teaches nothing. A correction that lands changes the work.",
+    starter: "This part is not at the level we need yet. Help me understand what got in the way." },
+  { moment: "Giving an honest estimate", mode: "Be exact", modeNote: "truth qualifier required",
+    why: "An estimate stated like a promise becomes a lie the first time life happens.",
+    starter: "Based on what I can see, this takes about two weeks. The unknown is the permit office." },
+  { moment: "Telling a good customer your price is going up", mode: "Land it", modeNote: "tact required",
+    why: "Good customers respect a straight word given early. They resent a surprise.",
+    starter: "Thank you for your work with us. Starting next month, my price changes, and I wanted you to hear it from me first." }
+];
+
+var STREAK_KEY = "powerties-games:streak:say-it-straight";
+var HISTORY_KEY = "powerties-games:history:say-it-straight";
+var HISTORY_CAP = 90;
+
+function loadJSON(key, fallback){
+  try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function saveJSON(key, val){
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+function loadStreak(){ return loadJSON(STREAK_KEY, { current: 0, best: 0, lastPlayed: "" }); }
+function loadHistory(){ var h = loadJSON(HISTORY_KEY, []); return Array.isArray(h) ? h : []; }
+
+function todayCard(){
+  var days = Math.floor(Date.now() / 86400000);
+  return CARDS[((days % CARDS.length) + CARDS.length) % CARDS.length];
+}
+
+var currentCard = todayCard();
+var cardAttempts = []; // fear counts for this card in this session
+
+function show(viewId){
+  var views = document.querySelectorAll(".view");
+  for (var i = 0; i < views.length; i++) views[i].classList.remove("active");
+  document.getElementById(viewId).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function fillCard(prefix, card){
+  document.getElementById(prefix + "Mode").textContent = "Mode: " + card.mode;
+  document.getElementById(prefix + "ModeNote").textContent = card.modeNote ? "(" + card.modeNote + ")" : "";
+  document.getElementById(prefix + "Moment").textContent = card.moment;
+  document.getElementById(prefix + "Why").textContent = card.why;
+  document.getElementById(prefix + "Starter").textContent = card.starter;
+}
+
+function renderProgress(){
+  var body = document.getElementById("progressBody");
+  var history = loadHistory();
+  var streak = loadStreak();
+  if (!history.length){
+    body.innerHTML = "<p style='margin:4px 0'>No drills yet. Your progress will live here.</p>";
+    return;
+  }
+  var now = new Date();
+  var monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  var mondayStr = dateStr(monday);
+  var weekCount = history.filter(function(h){ return h.date >= mondayStr; }).length;
+  var last7 = history.slice(-7);
+  var dAvg = Math.round(avg(last7.map(function(h){ return h.directness; })));
+  var eAvg = Math.round(avg(last7.map(function(h){ return h.empathy; })));
+  var trend = fearTrend(history);
+  var html = "";
+  html += "<div class='row'><span>Overall lesson score</span><span class='v'>" + Math.round(avg(history.map(lessonScore))) + "</span></div>";
+  html += "<div class='row'><span>Started at</span><span class='v'>" + lessonScore(history[0]) + " on " + history[0].date + "</span></div>";
+  html += "<div class='row'><span>Current streak</span><span class='v'>" + streak.current + " day" + (streak.current === 1 ? "" : "s") + "</span></div>";
+  html += "<div class='row'><span>Attempts this week</span><span class='v'>" + weekCount + "</span></div>";
+  html += "<div class='row'><span>Average directness (last 7 tries)</span><span class='v'>" + dAvg + "</span></div>";
+  html += "<div class='row'><span>Average empathy (last 7 tries)</span><span class='v'>" + eAvg + "</span></div>";
+  html += "<div class='row'><span>Fear words per try</span><span class='v'>" + trend.early.toFixed(1) + " at the start, " + trend.late.toFixed(1) + " lately</span></div>";
+  body.innerHTML = html;
+}
+
+function renderReport(){
+  var history = loadHistory();
+  var streak = loadStreak();
+  var body = document.getElementById("reportBody");
+  var range = document.getElementById("reportRange");
+  if (!history.length){
+    range.textContent = "No drills yet.";
+    body.innerHTML = "<p>No drills yet. Your report will live here once you score your first try.</p>";
+    return;
+  }
+  range.textContent = history[0].date + " to " + history[history.length - 1].date + " · " + history.length + " scored tries, kept on this device";
+
+  // Progress header, in the agreed pattern.
+  var first = history[0];
+  var overall = Math.round(avg(history.map(lessonScore)));
+  var html = "<div class='panel' style='margin-top:0'>";
+  html += "<p style='margin:4px 0'><strong>You started at " + lessonScore(first) + " on " + first.date + ".</strong></p>";
+  var byCard = {}, cardOrder = [];
+  history.forEach(function(h){
+    if (!byCard[h.card]){ byCard[h.card] = []; cardOrder.push(h.card); }
+    byCard[h.card].push(h);
+  });
+  cardOrder.forEach(function(card){
+    var list = byCard[card];
+    if (list.length >= 2){
+      var last3 = list.slice(-3).map(lessonScore);
+      html += "<p style='margin:4px 0'>Now, on " + escapeHtml(card) + ": " + Math.round(avg(last3)) + " (started at " + lessonScore(list[0]) + ")</p>";
+    }
+  });
+  html += "<p style='margin:4px 0'><strong>Overall, across all situations: " + overall + ".</strong></p>";
+  html += "</div>";
+
+  var dAvg = Math.round(avg(history.map(function(h){ return h.directness; })));
+  var eAvg = Math.round(avg(history.map(function(h){ return h.empathy; })));
+  var trend = fearTrend(history);
+  html += "<p class='small'>Current streak: " + streak.current + " day" + (streak.current === 1 ? "" : "s") + " (best " + streak.best + "). Average directness: " + dAvg + ". Average empathy: " + eAvg + ". Fear words per try: " + trend.early.toFixed(1) + " at the start, " + trend.late.toFixed(1) + " lately.</p>";
+
+  // Per-lesson body, newest first: what they said, what was suggested, the score.
+  for (var i = history.length - 1; i >= 0; i--){
+    var h = history[i];
+    html += "<div style='border-top:1px solid var(--line); padding-top:6px'>";
+    html += "<h3 style='margin:12px 0 2px'>" + escapeHtml(h.card) + "</h3>";
+    html += "<p class='small' style='margin:0'>" + h.date + "</p>";
+    html += "<p style='margin:8px 0'>&ldquo;" + escapeHtml(h.transcript || "(no transcript kept for this try)") + "&rdquo;</p>";
+    if (h.suggestions && h.suggestions.length){
+      html += "<p style='margin:6px 0 2px'><strong>Suggestions offered:</strong></p><ul style='margin:2px 0 6px; padding-left:20px'>";
+      for (var j = 0; j < h.suggestions.length; j++){
+        html += "<li>" + escapeHtml(h.suggestions[j]) + "</li>";
+      }
+      html += "</ul>";
+    }
+    html += "<p style='margin:6px 0'><strong>Lesson score: " + lessonScore(h) + "</strong> (Directness " + h.directness + ", Empathy " + h.empathy + ")</p>";
+    html += "</div>";
+  }
+  body.innerHTML = html;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function highlightFear(text){
+  var sorted = FEAR_PHRASES.slice().sort(function(a,b){ return b.length - a.length; });
+  var pat = sorted.map(function(p){ return "\\b" + escapeRegExp(p).replace(/\s+/g, "\\s+") + "\\b"; }).join("|");
+  var re = new RegExp("(" + pat + ")", "gi");
+  return escapeHtml(text).replace(re, "<mark>$1</mark>");
+}
+
+var recognition = null;
+var listening = false;
+var baseText = "";
+
+function setupSpeech(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var btn = document.getElementById("micBtn");
+  var note = document.getElementById("micNote");
+  if (!SR){
+    btn.style.display = "none";
+    note.textContent = "Voice input is not available in this browser. Type what you said below; the scoring works the same.";
+    return;
+  }
+  recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = "en-US";
+  recognition.onresult = function(ev){
+    var finalText = "", interim = "";
+    for (var i = ev.resultIndex; i < ev.results.length; i++){
+      if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
+      else interim += ev.results[i][0].transcript;
+    }
+    if (finalText) baseText = (baseText + " " + finalText).replace(/\s{2,}/g, " ").trim();
+    document.getElementById("transcript").value = (baseText + " " + interim).replace(/\s{2,}/g, " ").trim();
+  };
+  recognition.onend = function(){
+    if (listening){
+      try { recognition.start(); } catch (e) {}
+    } else {
+      btn.textContent = "Tap to speak";
+      btn.classList.remove("listening");
+      note.textContent = "";
+    }
+  };
+  recognition.onerror = function(ev){
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+      listening = false;
+      btn.textContent = "Tap to speak";
+      btn.classList.remove("listening");
+      note.textContent = "The microphone is blocked. You can type what you said below; the scoring works the same.";
+    }
+  };
+  btn.addEventListener("click", function(){
+    var ta = document.getElementById("transcript");
+    if (!listening){
+      baseText = ta.value.trim();
+      listening = true;
+      btn.textContent = "Listening. Tap to stop";
+      btn.classList.add("listening");
+      note.textContent = "Speak now. Your voice is not recorded or sent anywhere.";
+      try { recognition.start(); } catch (e) {}
+    } else {
+      listening = false;
+      try { recognition.stop(); } catch (e) {}
+      btn.textContent = "Tap to speak";
+      btn.classList.remove("listening");
+      note.textContent = "";
+    }
+  });
+}
+
+function scoreAttempt(){
+  var text = document.getElementById("transcript").value.trim();
+  var note = document.getElementById("micNote");
+  if (!text){
+    note.textContent = "Say or type something first, then score it.";
+    return;
+  }
+  if (listening){ listening = false; try { recognition.stop(); } catch (e) {} }
+
+  var result = analyze(text, currentCard.mode);
+  var today = dateStr(new Date());
+
+  // Kept scores: every scored attempt, on this device only, capped at 90.
+  // Each entry keeps what was said (first 600 characters), the suggestions
+  // offered, both axis scores, and the single lesson score.
+  var history = loadHistory();
+  history.push({ date: today, card: currentCard.moment, mode: currentCard.mode,
+                 directness: result.directness, empathy: result.empathy, fear: result.fearCount,
+                 score: result.score, transcript: text.substring(0, 600),
+                 suggestions: result.suggestions });
+  if (history.length > HISTORY_CAP) history = history.slice(history.length - HISTORY_CAP);
+  saveJSON(HISTORY_KEY, history);
+
+  // Streak: one scored play per day counts.
+  var streak = nextStreak(loadStreak(), today);
+  saveJSON(STREAK_KEY, streak);
+
+  cardAttempts.push(result.fearCount);
+
+  document.getElementById("verdictLine").textContent = result.verdict;
+  var attemptLine = "Try number " + cardAttempts.length + " on this drill.";
+  if (cardAttempts.length >= 2){
+    var first = cardAttempts[0], last = cardAttempts[cardAttempts.length - 1];
+    if (last < first) attemptLine += " Fear words went from " + first + " to " + last + ". That is the skill, learned out loud.";
+    else if (last === first) attemptLine += " Fear words stayed at " + first + ". Read the straight version once more, then try again.";
+    else attemptLine += " Fear words went from " + first + " to " + last + ". Slow down. Say less, mean it more.";
+  }
+  document.getElementById("attemptLine").textContent = attemptLine;
+  document.getElementById("directScore").textContent = result.directness;
+  document.getElementById("directBar").style.width = result.directness + "%";
+  document.getElementById("empathyScore").textContent = result.empathy;
+  document.getElementById("empathyBar").style.width = result.empathy + "%";
+  document.getElementById("fearCount").textContent = result.fearCount;
+  document.getElementById("guidanceText").textContent = result.guidance;
+  document.getElementById("highlightedText").innerHTML = highlightFear(text);
+  var straight = straightVersion(text);
+  document.getElementById("straightText").textContent = straight ? straight : "Nothing left once the fear words come out. That is worth noticing: build the sentence from the fact itself.";
+
+  var cardHistory = history.filter(function(h){ return h.card === currentCard.moment; });
+  var trendLine = "";
+  if (cardHistory.length > 1){
+    trendLine = "On this drill all time: " + cardHistory.length + " scored tries, fear words averaging " +
+      avg(cardHistory.map(function(h){ return h.fear; })).toFixed(1) + " per try.";
+  } else {
+    trendLine = "This was your first scored try on this drill.";
+  }
+  var trend = fearTrend(history);
+  if (history.length >= 2){
+    trendLine += " Across every drill: fear words " + trend.early.toFixed(1) + " per try at the start, " + trend.late.toFixed(1) + " lately.";
+  }
+  document.getElementById("cardTrendLine").textContent = trendLine;
+  document.getElementById("streakLine").textContent = "Streak: " + streak.current + " day" + (streak.current === 1 ? "" : "s") + " (best " + streak.best + "). Extra practice today is welcome; the streak counts once a day.";
+
+  show("resultsView");
+}
+
+document.getElementById("startBtn").addEventListener("click", function(){
+  cardAttempts = [];
+  fillCard("drill", currentCard);
+  document.getElementById("transcript").value = "";
+  document.getElementById("micNote").textContent = "";
+  show("drillView");
+});
+document.getElementById("drillBackBtn").addEventListener("click", function(){
+  if (listening){ listening = false; try { recognition.stop(); } catch (e) {} }
+  renderProgress();
+  show("startView");
+});
+document.getElementById("scoreBtn").addEventListener("click", scoreAttempt);
+document.getElementById("againBtn").addEventListener("click", function(){
+  document.getElementById("transcript").value = "";
+  baseText = "";
+  document.getElementById("micNote").textContent = "";
+  show("drillView");
+});
+document.getElementById("doneBtn").addEventListener("click", function(){
+  renderProgress();
+  show("startView");
+});
+document.getElementById("reportBtn").addEventListener("click", function(){
+  renderReport();
+  show("reportView");
+});
+document.getElementById("reportBackBtn").addEventListener("click", function(){
+  renderProgress();
+  show("startView");
+});
+document.getElementById("saveReportBtn").addEventListener("click", function(){
+  window.print();
+});
+
+fillCard("start", currentCard);
+renderProgress();
+setupSpeech();
+</script>
+</body>
+</html>
