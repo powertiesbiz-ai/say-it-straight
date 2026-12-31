@@ -140,9 +140,10 @@
       <h2 id="startMoment">Today's drill</h2>
       <p class="why" id="startWhy"></p>
       <div class="starter"><span class="label" id="startStarterLabel">START HERE, THEN MAKE IT YOURS</span><span id="startStarter"></span></div>
-      <button class="btn btn-primary" id="startBtn">Start today's drill</button>
+      <button class="btn btn-primary" id="startBtn">Speak: today's drill</button>
+      <button class="btn btn-quiet" id="writeBtn">Write: rewrite it strong</button>
       <button class="btn btn-quiet" id="trainBtn">Train: spot the manipulation</button>
-      <p class="privacy">Nothing you say is recorded or sent anywhere. Scoring happens on this device, and your scores stay on this device.</p>
+      <p class="privacy">Nothing you say or write is recorded or sent anywhere. Scoring happens on this device, and your scores stay on this device.</p>
     </div>
 
     <div class="panel" id="progressPanel">
@@ -158,6 +159,7 @@
       <p><span class="k">Tact words:</span> choose them. They help a hard truth land without a fight.</p>
       <p><span class="k">Truth words:</span> required. An honest estimate names what is not known yet.</p>
       <p><span class="k">Stay even:</span> some questions are power moves dressed as questions. Name the move to yourself, refuse the frame, never refuse the person. Proud of your product, clear on your worth, warm and unmoved.</p>
+      <p><span class="k">Write it strong:</span> weak writing apologizes for the price, begs for a meeting, and ends with no next step. Strong writing names the specific thing, states the price plainly, and asks for one clear action. Same worth, on paper.</p>
       <p><span class="k">The older pattern:</span> a hard question often deserves a better question back, one that finds the real reason under the surface. Watch for it in the teaching after each drill.</p>
       <p>You are scored on two things at once: how direct you were, and whether the person could feel that they matter. One without the other is only half the skill.</p>
     </div>
@@ -175,12 +177,12 @@
     <button class="mic-btn" id="micBtn">Tap to speak</button>
     <p class="mic-note" id="micNote"></p>
 
-    <label class="field-label" for="transcript">Or type what you said</label>
+    <label class="field-label" for="transcript" id="transcriptLabel">Or type what you said</label>
     <textarea id="transcript" placeholder="Your words go here. Say the whole thing, the way you would say it to their face."></textarea>
 
     <button class="btn btn-primary" id="scoreBtn">Score what I said</button>
     <button class="btn btn-quiet" id="drillBackBtn">Back</button>
-    <p class="privacy">Your voice is never recorded or stored. The words are scored on this device only, and only your scores are kept, on this device.</p>
+    <p class="privacy">Your voice and your writing are never recorded or stored. The words are scored on this device only, and only your scores are kept, on this device.</p>
   </section>
 
   <!-- RESULTS VIEW -->
@@ -196,17 +198,17 @@
 
     <p class="guidance" id="guidanceText"></p>
 
-    <h3>What you said</h3>
+    <h3 id="saidHead">What you said</h3>
     <p class="spoken" id="highlightedText"></p>
 
     <div id="tacticWrap" style="display:none">
-      <h3>The move you just faced</h3>
+      <h3 id="tacticHead">The move you just faced</h3>
       <div class="tactic-box" id="tacticText"></div>
-      <h3>A straight answer</h3>
+      <h3 id="modelHead">A straight answer</h3>
       <div class="straight-box" id="modelText"></div>
     </div>
 
-    <h3>The straight version</h3>
+    <h3 id="straightHead">The straight version</h3>
     <div class="straight-box" id="straightText"></div>
 
     <p class="small" id="cardTrendLine"></p>
@@ -271,6 +273,25 @@ var STEADY_MARKERS = [
   "no is fine", "walk away", "not a fit", "compared to what",
   "real concern", "decide together", "up front", "what would need to be true", "my worth", "i am proud", "let us slow down"
 ];
+var GIVE_IN_WRITE = [
+  "sorry to bother", "sorry for bothering", "just checking in", "just following up",
+  "bumping this", "circling back", "whenever works for you", "whenever you have time",
+  "let me know what you think", "any thoughts", "thoughts?", "pick your brain",
+  "quick question", "hope this email finds you well", "i wanted to reach out",
+  "reaching out to see", "limited time", "act now", "don't miss out", "do not miss out",
+  "only a few spots", "spots are filling", "i can offer a discount", "discount if you",
+  "% off", "was sent", "will be done", "it was decided", "mistakes were made",
+  "please please", "i know you're busy but", "no rush at all", "whenever is fine",
+  "check it out", "link in bio", "stay tuned", "hope you liked it", "sorry it was long",
+  "reason for the price", "other people charge", "so excited to announce"
+];
+var STEADY_WRITE = [
+  "reply with", "book your", "book the", "schedule", "pick a time", "choose",
+  "first payment", "second payment", "third payment", "next step", "sign and return",
+  "send the signed", "i recommend", "my recommendation", "here is what happens",
+  "here is the price", "you will get", "includes", "reply yes", "call me",
+  "start date", "by friday", "by monday", "by thursday", "by wednesday", "by tuesday"
+];
 var TRUTH_MARKERS = [
   "the unknown is", "based on", "as of now", "depends on",
   "right now", "estimate", "expected"
@@ -308,14 +329,19 @@ function analyze(text, mode){
   var fear = findMatches(trimmed, FEAR_PHRASES);
   var tact = findMatches(trimmed, TACT_MARKERS);
   var truth = findMatches(trimmed, TRUTH_MARKERS);
-  var giveIn = (mode === "Stay even") ? findMatches(trimmed, GIVE_IN_PHRASES) : [];
-  var steady = (mode === "Stay even") ? findMatches(trimmed, STEADY_MARKERS) : [];
+  var isWrite = (mode === "Write strong");
+  var giveIn = (mode === "Stay even") ? findMatches(trimmed, GIVE_IN_PHRASES)
+             : isWrite ? findMatches(trimmed, GIVE_IN_PHRASES.concat(GIVE_IN_WRITE)) : [];
+  var steady = (mode === "Stay even") ? findMatches(trimmed, STEADY_MARKERS)
+             : isWrite ? findMatches(trimmed, STEADY_MARKERS.concat(STEADY_WRITE)) : [];
+  var hasCta = !isWrite || findMatches(trimmed, STEADY_WRITE).length > 0;
   var directness = 100 - 12 * fear.length - 18 * giveIn.length + Math.min(10, 5 * steady.length);
   if (directness > 100) directness = 100;
   var endedAsQuestion = /\?\s*$/.test(trimmed);
   if (endedAsQuestion && isStraightMode(mode)) directness -= 10;
   if (directness < 0) directness = 0;
-  var empathy = (mode === "Stay even" ? 55 : 40) + 15 * tact.length;
+  if (!hasCta) directness = Math.max(0, directness - 12);
+  var empathy = ((mode === "Stay even" || isWrite) ? 55 : 40) + 15 * tact.length;
   if (empathy > 100) empathy = 100;
 
   var verdict;
@@ -327,7 +353,19 @@ function analyze(text, mode){
   else verdict = "Hiding, and they can tell.";
 
   var guidance = "";
-  if (mode === "Stay even"){
+  if (isWrite){
+    if (giveIn.length > 0){
+      guidance = "Weak writing gave ground: " + giveIn.join(", ") + ". On paper that reads as unsure of your worth. Cut the apology and the begging, name the specific thing, and end with one clear next step.";
+    } else if (!hasCta){
+      guidance = "Clean words, but no next step. Every email and post asks for one specific action: reply with a choice, book the session, sign and return. Vague endings get vague answers.";
+    } else if (fear.length > 0){
+      guidance = "You held your ground, but " + fear.length + " fear word" + (fear.length === 1 ? "" : "s") + " softened it. Strong writing states the price and the ask plainly, warm and unmoved.";
+    } else if (empathy < 60){
+      guidance = "Strong and clear. Now warm it: one line showing you respect the reader while you hold the line. Strong and kind is the whole skill, in writing too.";
+    } else {
+      guidance = "Strong writing. Specific subject, plain price, one clear next step, warm throughout. That is proud of the product, on paper.";
+    }
+  } else if (mode === "Stay even"){
     if (giveIn.length > 0){
       guidance = "You gave ground: " + giveIn.join(", ") + ". That is the move working. Your product, your price, and your clients are not bargaining chips. Read the straight answer below, then say yours again, even and warm.";
     } else if (fear.length > 0){
@@ -654,6 +692,78 @@ var CARDS = [
     principle: "Silence: sometimes the strongest answer is a pause that lets the truth in the room do its work.",
     model: "Take your time. I understand this is a real decision. What part needs a closer look before you decide?" }
 
+  ,
+  { moment: "Write: the subject line that earns the open", mode: "Write strong", modeNote: "email, rewrite it typed",
+    why: "A subject with a first name pasted in fools nobody. Name the specific thing inside.",
+    weak: "Subject: Quick question, {FirstName}!! Hi, I hope this email finds you well. I just wanted to reach out and see if maybe we could possibly chat sometime about stuff that could help your business grow?",
+    tactic: "No token personalization", trap: "A pasted-in name and a vague promise read as mass mail. The subject names the specific thing the reader gets, and the opening respects their time.",
+    model: "Subject: The follow-up system your quotes are missing. Thank you for the conversation Tuesday. Here is what I recommend: we build the follow-up steps together, because quotes without follow-up go quiet. Reply with a time Thursday and we start." },
+  { moment: "Write: state the price by email", mode: "Write strong", modeNote: "email, rewrite it typed",
+    why: "Apologizing for your price in writing teaches the reader to negotiate against it.",
+    weak: "Hi, sorry for the price, I know it is a lot and I totally understand if it is too much. It is kind of $5,000, but we can maybe work something out, whatever works for you, no rush at all.",
+    tactic: "Plain price, plain payments", trap: "Sorry plus maybe plus whatever works invites a discount hunt. State the price, name the first, second, and third payment with dates, and ask for the decision.",
+    model: "Thank you for trusting me with the scope. The price is $5,000 for the full build, because the outcome is worth it. First payment $2,000 at signing, second payment $2,000 at the midpoint, third payment $1,000 at delivery. Reply yes and I send the agreement today." },
+  { moment: "Write: the follow-up that is not desperate", mode: "Write strong", modeNote: "email, rewrite it typed",
+    why: "Just checking in says your time matters less than theirs. A follow-up carries new value and a clear ask.",
+    weak: "Hi, just checking in, just following up, bumping this to the top of your inbox. Sorry to bother you again. Any thoughts? Whenever you get a chance is fine, no worries if not.",
+    tactic: "Value plus a decision", trap: "Three apologies and no reason to answer. Bring one useful fact, restate the outcome, and ask for a yes or a no. No is fine, silence is the waste.",
+    model: "Thank you for reading the proposal. One fact since we spoke: every week without follow-up costs the quotes already sent. I recommend we start with the first step together. Reply yes to begin, or reply no and I close the file with respect." },
+  { moment: "Write: the proposal cover note", mode: "Write strong", modeNote: "email, rewrite it typed",
+    why: "Let me know what you think hands the reader homework with no shape. Tell them what to decide.",
+    weak: "Attached is the proposal I put together. I hope it covers everything, sorry it is long. Let me know what you think whenever, and we can maybe adjust things if needed.",
+    tactic: "Name the decision", trap: "Vague cover notes get vague replies. Name what the proposal decides, what it includes, the price, and the exact next step.",
+    model: "Thank you for the chance to propose this. The proposal includes the build, the training, and the first month of support, because a system nobody runs helps nobody. The price is on page one. Sign and return by Friday and we set the start date together." },
+  { moment: "Write: the post with a real call to action", mode: "Write strong", modeNote: "post, rewrite it typed",
+    why: "Check it out, link in bio asks for nothing. Every post names one specific thing to do.",
+    weak: "We are so excited to maybe announce something new soon! Check it out, link in bio, let us know what you think, hope you love it as much as we do!!",
+    tactic: "One post, one action", trap: "Excitement is not an ask. Name who it helps, what changes, and the one action: save the checklist, answer the question, book the session.",
+    model: "Owners: if every decision still lands back on you at nine at night, the business has no system yet. I appreciate how hard that grind is, because I have carried it. Save the Nine-at-Night Task Audit from the library and mark the three tasks that should never reach you." },
+  { moment: "Write: own a mistake without groveling", mode: "Write strong", modeNote: "email, rewrite it typed",
+    why: "Mistakes were made owns nothing. A strong apology names the miss, the fix, and the date.",
+    weak: "We are so sorry, mistakes were made and the delivery was delayed, it was decided that things would be handled differently. Sorry again, please do not be mad, we will try to do better hopefully.",
+    tactic: "Own it, fix it, date it", trap: "Passive voice hides the owner. Name what happened, what you are doing, and when it lands. That is how trust survives a miss.",
+    model: "I understand this delay cost you a weekend of sales, and I own it. I missed the Friday ship date. Here is what happens next: your order ships Tuesday, I cover the freight, and I call you Tuesday with the tracking. Thank you for holding us to the standard." },
+  { moment: "Write: hold a boundary by email", mode: "Write strong", modeNote: "email, rewrite it typed",
+    why: "A boundary written weakly becomes a suggestion. Warm and firm travels well in writing.",
+    weak: "Hi, sorry, I know you need this weekend, I just maybe cannot really do the extra work, kind of swamped, hope that is ok, sorry again, maybe next time?",
+    tactic: "Warm no, clear alternative", trap: "Five softeners turn a no into a maybe they will push on. Thank them, state the boundary, offer the real alternative with its price.",
+    model: "Thank you for thinking of me for the weekend work. I do not take weekend builds, because my family and my current clients count on that line. Here is what I can do: start Monday at the agreed price, in writing. Reply yes and I hold the Monday slot for you." },
+  { moment: "Write: ask for a referral in writing", mode: "Write strong", modeNote: "email, rewrite it typed",
+    why: "Begging for referrals cheapens good work. A proud ask makes it easy to say yes.",
+    weak: "Hi, sorry to bother you, if you maybe know anyone at all who might possibly need someone like me, could you maybe pass my name along? Only if it is not too much trouble, no worries if not.",
+    tactic: "Specific person, easy intro", trap: "Anyone at all gives the reader nobody to picture. Name the exact owner you help and make the introduction one sentence long.",
+    model: "Thank you for the work we did together, I appreciate it. Who do you know, an owner good at the work and carrying every decision alone, who needs that load lifted? Reply with a name and I write the introduction for you to forward." },
+  { moment: "Write: close the newsletter with a door", mode: "Write strong", modeNote: "newsletter, rewrite it typed",
+    why: "Stay tuned closes nothing. A newsletter ends by opening one specific door.",
+    weak: "That is all for this week, hope you liked it, sorry it was long. Stay tuned for more great content coming soon, maybe next week, we will see!",
+    tactic: "One door at the close", trap: "A vague goodbye wastes the attention you earned. Close with the one thing the reader does next, named plainly.",
+    model: "That is the system for this week, and I appreciate you reading it. Here is your next step: book the one-hour working session and we map the three tasks still landing on you, together. Reply with a morning that works and I send the times." },
+  { moment: "Write: sell without a fake discount", mode: "Write strong", modeNote: "email, rewrite it typed",
+    why: "Discount first and invented urgency train buyers to wait. Worth stated plainly sells to the right people.",
+    weak: "Act now, limited time, 40% off if you sign today only, spots are filling fast, do not miss out, this price expires at midnight, please please do not wait!!",
+    tactic: "No invented scarcity", trap: "A deadline nobody believes burns trust you will need later. State the real price, the real outcome, and let fit decide.",
+    model: "Thank you for considering the program. The price is $2,500, because the work returns more than it costs when the system runs. I do not discount it and I do not rush you. Reply yes when the fit is clear and we set the start date together." },
+  { moment: "Write: ask for the meeting like an equal", mode: "Write strong", modeNote: "email, rewrite it typed",
+    why: "Pick your brain and whenever works ask for charity. Equals propose a purpose and a time.",
+    weak: "Hi, I know you are busy but could I maybe pick your brain sometime? Whenever works for you, coffee is on me, sorry to bother, I will work around anything, just say when.",
+    tactic: "Purpose, time, respect", trap: "Begging for time signals your time is worth less. Name the purpose, offer two times, and make no easy to say.",
+    model: "I appreciate the work your team is doing. I recommend a thirty minute fit check, because your follow-up gap is exactly the system I build. Choose Tuesday at ten or Thursday at two, and I send the invite. If the fit is wrong, I will say so plainly." },
+  { moment: "Write: stop over-explaining the price", mode: "Write strong", modeNote: "email, rewrite it typed",
+    why: "A page of justification reads as doubt. The price, the outcome, the next step. Then stop.",
+    weak: "So the reason for the price is, well, there are a lot of costs and hours and tools and experience and overhead and taxes and it took years to learn and other people charge more and I am sorry it adds up to this much, I hope you understand, it is just how it works out.",
+    tactic: "Price, outcome, stop", trap: "Every extra reason argues with an objection nobody raised. State what they get, what it costs, and the next step. Confidence is quiet.",
+    model: "Thank you for asking plainly. You will get the system built, your team trained, and the first month supported, because a tool without training sits unused. The price is $4,000. Reply yes and we schedule the start date together." },
+  { moment: "Write: the project update with an owner", mode: "Write strong", modeNote: "email, rewrite it typed",
+    why: "It was decided and will be done hide who owns what. Strong updates name owners and dates.",
+    weak: "It was decided that the next phase will be done soon and updates will be sent when available. Things are being worked on and progress is being made, hopefully by sometime next week.",
+    tactic: "Owners and dates", trap: "Passive updates create anxious customers. Every line names a person, an action, and a date, so the reader can relax.",
+    model: "Thank you for your patience this week. Here is what happens next: I finish the build Thursday, Maria reviews it Friday, and you approve the final version Monday. Reply with any change by Wednesday and I fold it in, together with the rest." },
+  { moment: "Write: ask for payment you are owed", mode: "Write strong", modeNote: "email, rewrite it typed",
+    why: "Sorry to bother, whenever is fine turns your invoice into a suggestion. Earned money gets a date.",
+    weak: "Hi, sorry to bother you about money, I know things are tight, whenever you get a chance to look at that invoice is fine, no rush at all, sorry again for bringing it up.",
+    tactic: "Earned, dated, warm", trap: "Apologizing for an invoice teaches late payment. Thank them for the work, name the amount and the date, and offer help if something is wrong.",
+    model: "Thank you for the project, I appreciate working with your team. Invoice 1042 for $1,800 was due Friday. Please send payment by Wednesday, and call me if anything on it looks wrong, because I want it clean for both sides." }
+
 ];
 
 var STREAK_KEY = "powerties-games:streak:say-it-straight";
@@ -690,8 +800,15 @@ function fillCard(prefix, card){
   document.getElementById(prefix + "ModeNote").textContent = card.modeNote ? "(" + card.modeNote + ")" : "";
   document.getElementById(prefix + "Moment").textContent = card.moment;
   document.getElementById(prefix + "Why").textContent = card.why;
-  document.getElementById(prefix + "StarterLabel").textContent = card.theirLine ? "THEY SAY. ANSWER OUT LOUD, EVEN AND WARM" : "START HERE, THEN MAKE IT YOURS";
-  document.getElementById(prefix + "Starter").textContent = card.theirLine ? "\u201C" + card.theirLine + "\u201D" : card.starter;
+  document.getElementById(prefix + "StarterLabel").textContent = card.weak ? "WEAK VERSION. REWRITE IT STRONG" : (card.theirLine ? "THEY SAY. ANSWER OUT LOUD, EVEN AND WARM" : "START HERE, THEN MAKE IT YOURS");
+  document.getElementById(prefix + "Starter").textContent = card.weak ? card.weak : (card.theirLine ? "\u201C" + card.theirLine + "\u201D" : card.starter);
+  if (prefix === "drill"){
+    var isWrite = card.mode === "Write strong";
+    document.getElementById("micBtn").style.display = isWrite ? "none" : "";
+    document.getElementById("transcriptLabel").textContent = isWrite ? "Your strong rewrite" : "Or type what you said";
+    document.getElementById("transcript").placeholder = isWrite ? "Rewrite it the way a proud owner writes: specific, plain price, one clear next step." : "Your words go here. Say the whole thing, the way you would say it to their face.";
+    document.getElementById("scoreBtn").textContent = isWrite ? "Score my rewrite" : "Score what I said";
+  }
 }
 
 function renderProgress(){
@@ -896,8 +1013,13 @@ function scoreAttempt(){
   document.getElementById("fearCount").textContent = result.fearCount;
   document.getElementById("guidanceText").textContent = result.guidance;
   var tw = document.getElementById("tacticWrap");
+  document.getElementById("saidHead").textContent = currentCard.mode === "Write strong" ? "What you wrote" : "What you said";
+  document.getElementById("straightHead").textContent = currentCard.mode === "Write strong" ? "Your rewrite, fear words removed" : "The straight version";
+  document.getElementById("againBtn").textContent = currentCard.mode === "Write strong" ? "Rewrite it again" : "Say it again";
   if (currentCard.tactic){
     tw.style.display = "block";
+    document.getElementById("tacticHead").textContent = currentCard.mode === "Write strong" ? "The principle" : "The move you just faced";
+    document.getElementById("modelHead").textContent = currentCard.mode === "Write strong" ? "A strong version" : "A straight answer";
     document.getElementById("tacticText").innerHTML = "<span class='tname'>" + escapeHtml(currentCard.tactic) + ".</span> " + escapeHtml(currentCard.trap) +
       (currentCard.principle ? "<div class='principle'><strong>The older pattern:</strong> " + escapeHtml(currentCard.principle) + "</div>" : "");
     document.getElementById("modelText").textContent = currentCard.model;
@@ -926,6 +1048,15 @@ function scoreAttempt(){
 
 document.getElementById("trainBtn").addEventListener("click", function(){
   var pool = CARDS.filter(function(c){ return c.mode === "Stay even"; });
+  currentCard = pool[Math.floor(Math.random() * pool.length)];
+  cardAttempts = [];
+  fillCard("drill", currentCard);
+  document.getElementById("transcript").value = "";
+  document.getElementById("micNote").textContent = "";
+  show("drillView");
+});
+document.getElementById("writeBtn").addEventListener("click", function(){
+  var pool = CARDS.filter(function(c){ return c.mode === "Write strong"; });
   currentCard = pool[Math.floor(Math.random() * pool.length)];
   cardAttempts = [];
   fillCard("drill", currentCard);
