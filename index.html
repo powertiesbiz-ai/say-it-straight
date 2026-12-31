@@ -159,6 +159,7 @@
       <p><span class="k">Tact words:</span> choose them. They help a hard truth land without a fight.</p>
       <p><span class="k">Truth words:</span> required. An honest estimate names what is not known yet.</p>
       <p><span class="k">Stay even:</span> some questions are power moves dressed as questions. Name the move to yourself, refuse the frame, never refuse the person. Proud of your product, clear on your worth, warm and unmoved.</p>
+      <p><span class="k">Eye level:</span> nobody in the room is more important than you. Respect the title, honor the time, and speak as a peer. Integrity kept small is steady, never submissive.</p>
       <p><span class="k">Write it strong:</span> weak writing apologizes for the price, begs for a meeting, and ends with no next step. Strong writing names the specific thing, states the price plainly, and asks for one clear action. Same worth, on paper.</p>
       <p><span class="k">The older pattern:</span> a hard question often deserves a better question back, one that finds the real reason under the surface. Watch for it in the teaching after each drill.</p>
       <p>You are scored on two things at once: how direct you were, and whether the person could feel that they matter. One without the other is only half the skill.</p>
@@ -292,6 +293,23 @@ var STEADY_WRITE = [
   "here is the price", "you will get", "includes", "reply yes", "call me",
   "start date", "by friday", "by monday", "by thursday", "by wednesday", "by tuesday"
 ];
+var GROVEL_PHRASES = [
+  "sorry to take your time", "sorry for wasting your time", "i know i am nobody",
+  "i am nobody", "little old me", "small fry", "who am i to", "i am not important",
+  "you are way above me", "someone like you", "a person of your stature",
+  "i am honored you would even", "thank you for even talking to me",
+  "i hope i am not bothering you", "please forgive me for asking",
+  "my little business", "my small business", "we are just a small",
+  "i know this is beneath you", "you probably get this all the time",
+  "i am sure you are too important", "humble little", "lowly"
+];
+var RESPECT_MARKERS = [
+  "i respect", "respect your", "eye to eye", "equal footing", "same footing",
+  "i appreciate your time", "thank you for your time", "your time matters",
+  "my time matters", "i bring", "what i bring", "here is what i do",
+  "i am proud", "my worth", "stand behind", "peer", "partner",
+  "i will be direct", "plainly", "with respect"
+];
 var TRUTH_MARKERS = [
   "the unknown is", "based on", "as of now", "depends on",
   "right now", "estimate", "expected"
@@ -330,10 +348,13 @@ function analyze(text, mode){
   var tact = findMatches(trimmed, TACT_MARKERS);
   var truth = findMatches(trimmed, TRUTH_MARKERS);
   var isWrite = (mode === "Write strong");
+  var isEye = (mode === "Eye level");
   var giveIn = (mode === "Stay even") ? findMatches(trimmed, GIVE_IN_PHRASES)
-             : isWrite ? findMatches(trimmed, GIVE_IN_PHRASES.concat(GIVE_IN_WRITE)) : [];
+             : isEye ? findMatches(trimmed, GIVE_IN_PHRASES.concat(GROVEL_PHRASES))
+             : isWrite ? findMatches(trimmed, GIVE_IN_PHRASES.concat(GIVE_IN_WRITE).concat(GROVEL_PHRASES)) : [];
   var steady = (mode === "Stay even") ? findMatches(trimmed, STEADY_MARKERS)
-             : isWrite ? findMatches(trimmed, STEADY_MARKERS.concat(STEADY_WRITE)) : [];
+             : isEye ? findMatches(trimmed, STEADY_MARKERS.concat(RESPECT_MARKERS))
+             : isWrite ? findMatches(trimmed, STEADY_MARKERS.concat(STEADY_WRITE).concat(RESPECT_MARKERS)) : [];
   var hasCta = !isWrite || findMatches(trimmed, STEADY_WRITE).length > 0;
   var directness = 100 - 12 * fear.length - 18 * giveIn.length + Math.min(10, 5 * steady.length);
   if (directness > 100) directness = 100;
@@ -341,7 +362,7 @@ function analyze(text, mode){
   if (endedAsQuestion && isStraightMode(mode)) directness -= 10;
   if (directness < 0) directness = 0;
   if (!hasCta) directness = Math.max(0, directness - 12);
-  var empathy = ((mode === "Stay even" || isWrite) ? 55 : 40) + 15 * tact.length;
+  var empathy = ((mode === "Stay even" || isWrite || isEye) ? 55 : 40) + 15 * tact.length;
   if (empathy > 100) empathy = 100;
 
   var verdict;
@@ -353,7 +374,17 @@ function analyze(text, mode){
   else verdict = "Hiding, and they can tell.";
 
   var guidance = "";
-  if (isWrite){
+  if (isEye){
+    if (giveIn.length > 0){
+      guidance = "You shrank: " + giveIn.join(", ") + ". Respect their title, never rent out your worth. Integrity kept small is not submissive, it is steady. Say it again at eye level, warm and equal.";
+    } else if (fear.length > 0){
+      guidance = "Eye level, but " + fear.length + " fear word" + (fear.length === 1 ? "" : "s") + " softened it. Calm respect needs no apology. Say it again plainly.";
+    } else if (empathy < 60){
+      guidance = "You did not shrink. Now add the respect: one line honoring their time and work while you stand on yours. Equal footing is warm, not cold.";
+    } else {
+      guidance = "Eye level. Respectful without submissive, proud without puffed up. That is how peers talk, and peers get hired.";
+    }
+  } else if (isWrite){
     if (giveIn.length > 0){
       guidance = "Weak writing gave ground: " + giveIn.join(", ") + ". On paper that reads as unsure of your worth. Cut the apology and the begging, name the specific thing, and end with one clear next step.";
     } else if (!hasCta){
@@ -763,6 +794,60 @@ var CARDS = [
     weak: "Hi, sorry to bother you about money, I know things are tight, whenever you get a chance to look at that invoice is fine, no rush at all, sorry again for bringing it up.",
     tactic: "Earned, dated, warm", trap: "Apologizing for an invoice teaches late payment. Thank them for the work, name the amount and the date, and offer help if something is wrong.",
     model: "Thank you for the project, I appreciate working with your team. Invoice 1042 for $1,800 was due Friday. Please send payment by Wednesday, and call me if anything on it looks wrong, because I want it clean for both sides." }
+  ,
+  { moment: "The owner of the big company across the table", mode: "Eye level", modeNote: "respectful, never submissive",
+    why: "A bigger company does not make a bigger person. Shrink and they stop seeing a peer who can help.",
+    theirLine: "(Forty locations. A corner office. He looks at you and waits for your price.)",
+    tactic: "Equal footing", trap: "Over-apologizing for your size tells him you doubt your own work. Respect his scale, state your price plainly, and talk outcome to outcome, owner to owner.",
+    principle: "Integrity kept small: i take responsibility, and i am not the most important person in the room. Small i, steady spine.",
+    model: "I respect what you have built, and thank you for your time. Here is what I do: I fix the follow-up system costing your locations quotes every week. The price is $12,000, because the outcome returns it. Shall we check fit together?" },
+  { moment: "The wealthy client who could change your year", mode: "Eye level", modeNote: "respectful, never submissive",
+    why: "Needing the deal too much is visible. Wealth buys services, it does not buy your posture.",
+    theirLine: "(She can pay anything. You can feel yourself wanting to please her before she asks.)",
+    tactic: "Worth is not for rent", trap: "Agreeing to everything signals the work has no standards. A wealthy client hires judgment, and judgment says no when no is true.",
+    principle: "Let your yes be yes: a clean yes and a clean no are worth more than eager agreement.",
+    model: "I appreciate your time, and I will be direct with you. I am proud of this work and I stand behind it. Here is what I can do, here is the price, and where we are not a fit I will say so plainly." },
+  { moment: "The famous person everyone else fawns over", mode: "Eye level", modeNote: "respectful, never submissive",
+    why: "Fame is a spotlight, not a rank. Fawning makes you forgettable, calm respect makes you a peer.",
+    theirLine: "(He walks in and the room tilts toward him. Now he is talking to you.)",
+    tactic: "No fawning, no name-dropping", trap: "Dropping names you know and praising his fame tells him you want something. Talk about the work in front of you both, like adults.",
+    model: "Thank you for your time. I respect the work behind the name, because I know what building takes. Here is what I bring: a system that frees the owner. Help me understand what still lands on you." },
+  { moment: "The senior executive with the title on the door", mode: "Eye level", modeNote: "respectful, never submissive",
+    why: "Titles describe a job, not a human rank. Executives respect people who respect themselves.",
+    theirLine: "\"I run a division of three hundred people. Convince me this matters.\"",
+    tactic: "Respect the title, keep your spine", trap: "Convince me is a frame. Accept it and you perform. Answer with the outcome, the cost of the gap, and a fit check between peers.",
+    model: "I respect the scale you run. I will not perform for the title, and I will be direct: the gap is follow-up, and it costs your division every week. Here is what I can do. Shall we judge it together on evidence?" },
+  { moment: "The investor deciding if you are worth backing", mode: "Eye level", modeNote: "respectful, never submissive",
+    why: "Investors fund people who believe in the work. Begging reads as risk, calm reads as return.",
+    theirLine: "\"Why should I put money behind you instead of the other ten people I saw this week?\"",
+    tactic: "Peer to peer on evidence", trap: "Pleading and inflating both fail. State what is true, what it returns, and what you will not promise. Honesty is the pitch.",
+    model: "Fair question. I am proud of what we built and my worth is not up for auction. Here is the evidence, here is what your money does, and here is what I will not guarantee. Judge it hard, together with me." },
+  { moment: "The gatekeeper who controls the calendar", mode: "Eye level", modeNote: "respectful, never submissive",
+    why: "Gatekeepers guard time for a living. Grovel and you are a nuisance, respect them and you are a peer with a purpose.",
+    theirLine: "\"He is very busy. What is this regarding, exactly?\"",
+    tactic: "Respect the guard, state the purpose", trap: "Apologizing and overselling both waste their time. Name who you are, the specific outcome, and the exact minutes you need.",
+    model: "Thank you for guarding his time, I respect that job. I help owners fix follow-up systems. I need twenty minutes to check fit, and if it is not a fit I will say so and close the file. Tuesday or Thursday?" },
+  { moment: "Your mentor, the hero you admire", mode: "Eye level", modeNote: "respectful, never submissive",
+    why: "Gratitude is not submission. The best thanks to a mentor is becoming a peer.",
+    theirLine: "(The person whose work shaped yours is listening. Your voice wants to shrink.)",
+    tactic: "Gratitude without shrinking", trap: "Endless praise and self-deprecation burden the mentor. Thank them specifically, then speak as the practitioner you now are.",
+    model: "Thank you for what your work taught me, I appreciate it and I mean that. Here is what I built with it, and here is where I see it differently now. I would value your honest read, peer to peer." },
+  { moment: "Write: email to the wealthy prospect", mode: "Write strong", modeNote: "email, eye level, rewrite it typed",
+    why: "Wealth on the other side of the inbox changes nothing about your worth. Write as a peer.",
+    weak: "Dear sir, sorry to take your time, I know I am nobody and my little business is nothing compared to yours. I am honored you would even read this. Please forgive me for asking, but maybe someday you might consider someone like me?",
+    tactic: "Eye level on paper", trap: "Every groveling line lowers the price of your work before you name it. Respect their time in one line, then state the outcome and the ask.",
+    model: "Thank you for your time. I respect what you have built. I help owners free themselves from decisions that should run on systems, because owner freedom is the real return. Reply with a morning this week and we check fit together, twenty minutes." },
+  { moment: "Write: introduction to the big company", mode: "Write strong", modeNote: "email, eye level, rewrite it typed",
+    why: "A big logo does not need your apology for existing. It needs a clear outcome and a peer.",
+    weak: "Hello, we are just a small company, sorry to bother a big organization like yours. You probably get this all the time from better firms. We would be so grateful for any tiny chance, whenever, no rush at all.",
+    tactic: "Peer introduction", trap: "Small company, better firms, tiny chance: you negotiated against yourself in writing. Name the gap you fix and ask for the fit check.",
+    model: "Thank you for your time. I help multi-location owners fix the follow-up gap that quietly costs quotes every week. I am proud of that work and I stand behind it. Choose Tuesday or Thursday for a twenty minute fit check, and I send the invite." },
+  { moment: "Write: email past the gatekeeper", mode: "Write strong", modeNote: "email, eye level, rewrite it typed",
+    why: "The assistant reading your email decides in five seconds. Respect plus clarity passes, groveling deletes.",
+    weak: "Hi, so sorry to bother you, I know he is way too important for someone like me. Please please pass this along if you can, I would be forever grateful, sorry again for wasting your time.",
+    tactic: "Respect the guard in writing", trap: "Forever grateful and wasting your time mark the email as a burden. Thank them, state the purpose in one line, give the exact ask.",
+    model: "Thank you for guarding his calendar, I respect that work. Purpose in one line: a twenty minute fit check on the follow-up system costing his team quotes. Reply with Tuesday or Thursday and I send the invite, with the agenda attached." }
+
 
 ];
 
@@ -1047,7 +1132,7 @@ function scoreAttempt(){
 }
 
 document.getElementById("trainBtn").addEventListener("click", function(){
-  var pool = CARDS.filter(function(c){ return c.mode === "Stay even"; });
+  var pool = CARDS.filter(function(c){ return c.mode === "Stay even" || c.mode === "Eye level"; });
   currentCard = pool[Math.floor(Math.random() * pool.length)];
   cardAttempts = [];
   fillCard("drill", currentCard);
