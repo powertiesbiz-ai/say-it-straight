@@ -105,6 +105,9 @@
   .spoken mark{background:#f6d9de;color:inherit;padding:0 2px;border-radius:3px;}
   .straight-box{border:1px solid var(--line);border-left:4px solid var(--crimson);border-radius:6px;padding:12px 14px;font-size:17px;}
   .small{font-size:14px;color:var(--muted);}
+  .tactic-box{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:6px;padding:12px 14px;font-size:16px;background:#fffdf4;}
+  .tactic-box .tname{font-weight:800;}
+  .creed2{font-size:14px;color:var(--muted);text-align:center;margin:2px 0 0;}
   .center{text-align:center;}
   table.report{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px;}
   table.report th, table.report td{border:1px solid var(--line);padding:6px 8px;text-align:left;}
@@ -126,6 +129,7 @@
     <div class="brand">POWERTIES</div>
     <h1>Say It Straight</h1>
     <p class="creed">Say it true. Say it like they matter.</p>
+    <p class="creed2">Know your worth. Spot the move. Stay even.</p>
   </header>
 
   <!-- START VIEW -->
@@ -134,8 +138,9 @@
       <span class="mode" id="startMode">Mode</span><span class="mode-note" id="startModeNote"></span>
       <h2 id="startMoment">Today's drill</h2>
       <p class="why" id="startWhy"></p>
-      <div class="starter"><span class="label">START HERE, THEN MAKE IT YOURS</span><span id="startStarter"></span></div>
+      <div class="starter"><span class="label" id="startStarterLabel">START HERE, THEN MAKE IT YOURS</span><span id="startStarter"></span></div>
       <button class="btn btn-primary" id="startBtn">Start today's drill</button>
+      <button class="btn btn-quiet" id="trainBtn">Train: spot the manipulation</button>
       <p class="privacy">Nothing you say is recorded or sent anywhere. Scoring happens on this device, and your scores stay on this device.</p>
     </div>
 
@@ -151,6 +156,7 @@
       <p><span class="k">Fear words:</span> drop them. Just, maybe, and sorry but make a true sentence sound unsure.</p>
       <p><span class="k">Tact words:</span> choose them. They help a hard truth land without a fight.</p>
       <p><span class="k">Truth words:</span> required. An honest estimate names what is not known yet.</p>
+      <p><span class="k">Stay even:</span> some questions are power moves dressed as questions. Name the move to yourself, refuse the frame, never refuse the person. Proud of your product, clear on your worth, warm and unmoved.</p>
       <p>You are scored on two things at once: how direct you were, and whether the person could feel that they matter. One without the other is only half the skill.</p>
     </div>
   </section>
@@ -161,7 +167,7 @@
       <span class="mode" id="drillMode">Mode</span><span class="mode-note" id="drillModeNote"></span>
       <h2 id="drillMoment"></h2>
       <p class="why" id="drillWhy"></p>
-      <div class="starter"><span class="label">START HERE, THEN MAKE IT YOURS</span><span id="drillStarter"></span></div>
+      <div class="starter"><span class="label" id="drillStarterLabel">START HERE, THEN MAKE IT YOURS</span><span id="drillStarter"></span></div>
     </div>
 
     <button class="mic-btn" id="micBtn">Tap to speak</button>
@@ -190,6 +196,13 @@
 
     <h3>What you said</h3>
     <p class="spoken" id="highlightedText"></p>
+
+    <div id="tacticWrap" style="display:none">
+      <h3>The move you just faced</h3>
+      <div class="tactic-box" id="tacticText"></div>
+      <h3>A straight answer</h3>
+      <div class="straight-box" id="modelText"></div>
+    </div>
 
     <h3>The straight version</h3>
     <div class="straight-box" id="straightText"></div>
@@ -228,7 +241,22 @@ var FEAR_PHRASES = [
 ];
 var TACT_MARKERS = [
   "help me understand", "i will make room", "you can count on",
+  "fair question", "i understand", "i hear you", "that makes sense", "good question",
+  "judge", "both sides", "with confidence", "protects you", "mean that", "right fit",
   "i appreciate", "thank you", "for your", "together", "because", "i know"
+];
+var GIVE_IN_PHRASES = [
+  "whatever you want", "i can do it for free", "do it for free", "free of charge",
+  "match their price", "match the price", "price match", "big discount",
+  "i will lower", "lower my price", "cut my price", "half price",
+  "okay fine", "ok fine", "fine, i will", "you win", "deal, whatever",
+  "i will do whatever", "anything you say", "please trust me", "trust me please",
+  "i promise i am", "give you their names", "their phone numbers", "talk to my clients"
+];
+var STEADY_MARKERS = [
+  "fit", "start small", "judge", "the price is", "my price", "worth",
+  "i will not", "i don't", "i do not", "that does not work", "doesn't work for me",
+  "here is what i can do", "what i can do", "the work", "first step", "in writing"
 ];
 var TRUTH_MARKERS = [
   "the unknown is", "based on", "as of now", "depends on",
@@ -267,11 +295,14 @@ function analyze(text, mode){
   var fear = findMatches(trimmed, FEAR_PHRASES);
   var tact = findMatches(trimmed, TACT_MARKERS);
   var truth = findMatches(trimmed, TRUTH_MARKERS);
-  var directness = 100 - 12 * fear.length;
+  var giveIn = (mode === "Stay even") ? findMatches(trimmed, GIVE_IN_PHRASES) : [];
+  var steady = (mode === "Stay even") ? findMatches(trimmed, STEADY_MARKERS) : [];
+  var directness = 100 - 12 * fear.length - 18 * giveIn.length + Math.min(10, 5 * steady.length);
+  if (directness > 100) directness = 100;
   var endedAsQuestion = /\?\s*$/.test(trimmed);
   if (endedAsQuestion && isStraightMode(mode)) directness -= 10;
   if (directness < 0) directness = 0;
-  var empathy = 40 + 15 * tact.length;
+  var empathy = (mode === "Stay even" ? 55 : 40) + 15 * tact.length;
   if (empathy > 100) empathy = 100;
 
   var verdict;
@@ -283,7 +314,17 @@ function analyze(text, mode){
   else verdict = "Hiding, and they can tell.";
 
   var guidance = "";
-  if (mode === "Land it"){
+  if (mode === "Stay even"){
+    if (giveIn.length > 0){
+      guidance = "You gave ground: " + giveIn.join(", ") + ". That is the move working. Your product, your price, and your clients are not bargaining chips. Read the straight answer below, then say yours again, even and warm.";
+    } else if (fear.length > 0){
+      guidance = "You held your ground, but " + fear.length + " fear word" + (fear.length === 1 ? "" : "s") + " softened it. Proud and clear beats apologetic. Say it again without asking permission.";
+    } else if (empathy < 60){
+      guidance = "You held the line. Now warm it up: one line that shows you respect them while you refuse the frame. Strong and kind is the whole skill.";
+    } else {
+      guidance = "Even, warm, and unmoved. You refused the frame without refusing the person. That is how trust is actually built.";
+    }
+  } else if (mode === "Land it"){
     if (empathy < 60){
       guidance = "The truth was there, but the human part was thin. Add one line that shows you are on their side before you land the point. Try \"I know this is not easy to hear\" or \"we will work on it together\". Then say it again.";
     } else {
@@ -308,7 +349,7 @@ function analyze(text, mode){
   }
 
   return {
-    fear: fear, fearCount: fear.length,
+    fear: fear, fearCount: fear.length, giveIn: giveIn, steady: steady,
     tact: tact, truth: truth,
     directness: directness, empathy: empathy,
     verdict: verdict, guidance: notes.join(" "),
@@ -390,6 +431,73 @@ var CARDS = [
   { moment: "Telling a good customer your price is going up", mode: "Land it", modeNote: "tact required",
     why: "Good customers respect a straight word given early. They resent a surprise.",
     starter: "Thank you for your work with us. Starting next month, my price changes, and I wanted you to hear it from me first." }
+  ,
+  { moment: "\"You've got two minutes to sell me something\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "A clock is not a buying process. Accept the two minutes and you pitch fast, beg, and lose.",
+    theirLine: "You've got two minutes. Sell me something.",
+    tactic: "The stopwatch demand", trap: "Accepting their clock turns you into a performer begging for approval. Fit is the question, not speed.",
+    model: "I don't sell in two minutes. I'll use them to see if we're a fit, and if we're not, I'll say so plainly. Fair question to start: what is costing you the most right now?" },
+  { moment: "\"Why should I trust you?\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "Defending yourself proves nothing. Trust is earned in the work, in small first steps.",
+    theirLine: "Why should I trust you?",
+    tactic: "The trust dare", trap: "Pleading, overselling, and listing credentials all sound like a person who needs the sale more than the truth.",
+    model: "You shouldn't yet. Trust comes from the work. Start small, judge the result, and decide from evidence. That protects you and it protects me." },
+  { moment: "\"Can I talk to your clients?\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "Your clients' names are not your proof. Protecting them is the proof.",
+    theirLine: "Do you have testimonials? Let me talk to your clients before I decide.",
+    tactic: "The proof extraction", trap: "Handing over names trades your clients' privacy for one sale, and tells this buyer exactly how you will treat theirs.",
+    model: "I don't give out client names, the same way I won't give out yours. I'll tell you the kind of work and what changed, unnamed, and we can start with one small task you can judge yourself." },
+  { moment: "\"This price expires today\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "A deadline invented to rush you is not a deadline. Real dates have reasons.",
+    theirLine: "Sign today or the price goes up tomorrow. This offer expires tonight.",
+    tactic: "False urgency", trap: "Rushing skips the fit check, the numbers, and your judgment. Urgency is doing the selling because the offer cannot.",
+    model: "I understand you want a decision. I don't buy on a clock I can't verify. Send the terms in writing, tell me what actually changes tomorrow, and I'll decide on the merits." },
+  { moment: "\"We were thinking half that\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "A low first number is an anchor, not a valuation of your work.",
+    theirLine: "We were thinking about half of what you quoted. That's our budget.",
+    tactic: "The lowball anchor", trap: "Negotiating against your own price, or cutting scope silently, teaches them your number was never real.",
+    model: "I hear you on budget. The price is the price for that scope, because the work is worth it. If the budget is fixed, here is what I can do inside it, in writing, and you can judge the trade." },
+  { moment: "\"After all we've done for you\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "Gratitude is real. Debt collected in a negotiation is a lever.",
+    theirLine: "After all we've done for you, you can do this one for us, can't you?",
+    tactic: "The guilt trip", trap: "Paying with free work to escape discomfort sets the price of every future ask at zero.",
+    model: "I appreciate what you've done, and I mean that. This work still has a price, the same as yours does. Here is what I can do, and here is what it costs." },
+  { moment: "\"One more thing, then we're done\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "Finish lines that move are not finish lines. Scope agreed is scope kept.",
+    theirLine: "Just add this one more thing and then we're done. It won't take long.",
+    tactic: "Moving goalposts", trap: "Each free addition resets what done means, until the job you priced is not the job you are doing.",
+    model: "That makes sense as a next step. It is outside what we agreed, so I'll price it separately and put it in writing. Then you decide with clear eyes." },
+  { moment: "\"Take it or leave it\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "Theater needs an audience that flinches. Calm is the counter.",
+    theirLine: "Take it or leave it. That's final, and I need your answer now.",
+    tactic: "Take-it-or-leave-it theater", trap: "Answering pressure with pressure, or caving to end the discomfort, both cost you. A real final offer survives a night of thought.",
+    model: "I understand. If that is truly final, I'll take the time to decide well and answer in writing. A good deal tomorrow is still a good deal." },
+  { moment: "\"Throw that in and we have a deal\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "The nibble comes after yes, when saying no feels like breaking the deal.",
+    theirLine: "Great, we have a deal. Throw in the extra month free and I'll sign right now.",
+    tactic: "The nibble after yes", trap: "One free extra at signing becomes the real price, and invites the next nibble at delivery.",
+    model: "Good, we have a deal at the price we agreed. The extra month is available at its price, in writing. I keep agreements clean so both sides can trust them." },
+  { moment: "\"Your competitor is cheaper\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "A name dropped is not a quote. You are not your competitor, on purpose.",
+    theirLine: "Your competitor quoted much less. Match their price and the work is yours.",
+    tactic: "The competitor name-drop", trap: "Matching a number you have not seen prices your work by someone else's scope, quality, and desperation.",
+    model: "They may be the right fit, and I won't talk them down. My price reflects my work and what it returns. Compare the scope in writing, then choose with confidence either way." },
+  { moment: "\"Do a free sample first\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "Free work proves you work free. A small paid first task proves value.",
+    theirLine: "Do the first project free as a sample. If we like it, there is plenty more work.",
+    tactic: "The free-work demand", trap: "Promised future work is the oldest currency that never spends. Samples cost real hours and anchor your worth at zero.",
+    model: "I don't do free samples, because the work has value from day one. Start with one small paid task, judge it hard, and we grow from evidence, together." },
+  { moment: "\"My partner will never approve that\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "An absent approver can be real, or a shield. Either way, get them in the room.",
+    theirLine: "I love it, but my partner, or the board, will never approve that price.",
+    tactic: "The authority bluff", trap: "Discounting for a person you have never met negotiates against a ghost, and the ghost always wants more.",
+    model: "That makes sense, big decisions need the right people. Let's put the scope and price in writing and get your partner in the conversation, so we solve the real concern together." },
+  { moment: "\"You're the best we've seen, so...\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "Praise is pleasant. Praise followed by a squeeze is a setup.",
+    theirLine: "You're the best we've seen, honestly. That's why I know you can sharpen that price for us.",
+    tactic: "Flattery, then the squeeze", trap: "Cutting your price to keep the compliment trades worth for approval. If you are the best they have seen, the price already makes sense.",
+    model: "Thank you, I appreciate that. The price is part of how the work stays at that level. Here is what I can do at that price, and I will stand behind every bit of it." }
+
 ];
 
 var STREAK_KEY = "powerties-games:streak:say-it-straight";
@@ -426,7 +534,8 @@ function fillCard(prefix, card){
   document.getElementById(prefix + "ModeNote").textContent = card.modeNote ? "(" + card.modeNote + ")" : "";
   document.getElementById(prefix + "Moment").textContent = card.moment;
   document.getElementById(prefix + "Why").textContent = card.why;
-  document.getElementById(prefix + "Starter").textContent = card.starter;
+  document.getElementById(prefix + "StarterLabel").textContent = card.theirLine ? "THEY SAY. ANSWER OUT LOUD, EVEN AND WARM" : "START HERE, THEN MAKE IT YOURS";
+  document.getElementById(prefix + "Starter").textContent = card.theirLine ? "\u201C" + card.theirLine + "\u201D" : card.starter;
 }
 
 function renderProgress(){
@@ -630,6 +739,12 @@ function scoreAttempt(){
   document.getElementById("empathyBar").style.width = result.empathy + "%";
   document.getElementById("fearCount").textContent = result.fearCount;
   document.getElementById("guidanceText").textContent = result.guidance;
+  var tw = document.getElementById("tacticWrap");
+  if (currentCard.tactic){
+    tw.style.display = "block";
+    document.getElementById("tacticText").innerHTML = "<span class='tname'>" + escapeHtml(currentCard.tactic) + ".</span> " + escapeHtml(currentCard.trap);
+    document.getElementById("modelText").textContent = currentCard.model;
+  } else { tw.style.display = "none"; }
   document.getElementById("highlightedText").innerHTML = highlightFear(text);
   var straight = straightVersion(text);
   document.getElementById("straightText").textContent = straight ? straight : "Nothing left once the fear words come out. That is worth noticing: build the sentence from the fact itself.";
@@ -652,7 +767,17 @@ function scoreAttempt(){
   show("resultsView");
 }
 
+document.getElementById("trainBtn").addEventListener("click", function(){
+  var pool = CARDS.filter(function(c){ return c.mode === "Stay even"; });
+  currentCard = pool[Math.floor(Math.random() * pool.length)];
+  cardAttempts = [];
+  fillCard("drill", currentCard);
+  document.getElementById("transcript").value = "";
+  document.getElementById("micNote").textContent = "";
+  show("drillView");
+});
 document.getElementById("startBtn").addEventListener("click", function(){
+  currentCard = todayCard();
   cardAttempts = [];
   fillCard("drill", currentCard);
   document.getElementById("transcript").value = "";
