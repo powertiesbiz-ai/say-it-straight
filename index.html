@@ -107,6 +107,7 @@
   .small{font-size:14px;color:var(--muted);}
   .tactic-box{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:6px;padding:12px 14px;font-size:16px;background:#fffdf4;}
   .tactic-box .tname{font-weight:800;}
+  .tactic-box .principle{margin-top:8px;color:var(--muted);font-size:15px;}
   .creed2{font-size:14px;color:var(--muted);text-align:center;margin:2px 0 0;}
   .center{text-align:center;}
   table.report{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px;}
@@ -157,6 +158,7 @@
       <p><span class="k">Tact words:</span> choose them. They help a hard truth land without a fight.</p>
       <p><span class="k">Truth words:</span> required. An honest estimate names what is not known yet.</p>
       <p><span class="k">Stay even:</span> some questions are power moves dressed as questions. Name the move to yourself, refuse the frame, never refuse the person. Proud of your product, clear on your worth, warm and unmoved.</p>
+      <p><span class="k">The older pattern:</span> a hard question often deserves a better question back, one that finds the real reason under the surface. Watch for it in the teaching after each drill.</p>
       <p>You are scored on two things at once: how direct you were, and whether the person could feel that they matter. One without the other is only half the skill.</p>
     </div>
   </section>
@@ -447,21 +449,25 @@ var CARDS = [
     why: "A clock is not a buying process. Accept the two minutes and you pitch fast, beg, and lose.",
     theirLine: "You've got two minutes. Sell me something.",
     tactic: "The stopwatch demand", trap: "Accepting their clock turns you into a performer begging for approval. Fit is the question, not speed.",
+    principle: "Question for question: answer the demand with a question that finds the real cost. Jesus often met a hard question with a better one, and the real issue surfaced.",
     model: "I don't sell in two minutes. I'll use them to see if we're a fit, and if we're not, I'll say so plainly. Fair question to start: what is costing you the most right now?" },
   { moment: "\"Why should I trust you?\"", mode: "Stay even", modeNote: "spot the move, answer straight",
     why: "Defending yourself proves nothing. Trust is earned in the work, in small first steps.",
     theirLine: "Why should I trust you?",
     tactic: "The trust dare", trap: "Pleading, overselling, and listing credentials all sound like a person who needs the sale more than the truth.",
+    principle: "Truth without contempt: no defense, no begging, an honest path to evidence. A plain yes and a plain no carry more weight than a speech.",
     model: "You shouldn't yet. Trust comes from the work. Start small, judge the result, and decide from evidence. That protects you and it protects me." },
   { moment: "\"Can I talk to your clients?\"", mode: "Stay even", modeNote: "spot the move, answer straight",
     why: "Your clients' names are not your proof. Protecting them is the proof.",
     theirLine: "Do you have testimonials? Let me talk to your clients before I decide.",
     tactic: "The proof extraction", trap: "Handing over names trades your clients' privacy for one sale, and tells this buyer exactly how you will treat theirs.",
+    principle: "Let your yes be yes: a promise kept to absent clients is the strongest proof in the room.",
     model: "I don't give out client names, the same way I won't give out yours. I'll tell you the kind of work and what changed, unnamed, and we can start with one small task you can judge yourself." },
   { moment: "\"This price expires today\"", mode: "Stay even", modeNote: "spot the move, answer straight",
     why: "A deadline invented to rush you is not a deadline. Real dates have reasons.",
     theirLine: "Sign today or the price goes up tomorrow. This offer expires tonight.",
     tactic: "False urgency", trap: "Rushing skips the fit check, the numbers, and your judgment. Urgency is doing the selling because the offer cannot.",
+    principle: "Count the cost first: a decision made in haste is rarely the one either side would choose with clear eyes.",
     model: "I understand you want a decision. I don't buy on a clock I can't verify. Send the terms in writing, tell me what actually changes tomorrow, and I'll decide on the merits." },
   { moment: "\"We were thinking half that\"", mode: "Stay even", modeNote: "spot the move, answer straight",
     why: "A low first number is an anchor, not a valuation of your work.",
@@ -472,6 +478,7 @@ var CARDS = [
     why: "Gratitude is real. Debt collected in a negotiation is a lever.",
     theirLine: "After all we've done for you, you can do this one for us, can't you?",
     tactic: "The guilt trip", trap: "Paying with free work to escape discomfort sets the price of every future ask at zero.",
+    principle: "Gratitude without debt: thank people fully, and keep the work priced honestly. Kindness and clarity belong together.",
     model: "I appreciate what you've done, and I mean that. This work still has a price, the same as yours does. Here is what I can do, and here is what it costs." },
   { moment: "\"One more thing, then we're done\"", mode: "Stay even", modeNote: "spot the move, answer straight",
     why: "Finish lines that move are not finish lines. Scope agreed is scope kept.",
@@ -482,6 +489,7 @@ var CARDS = [
     why: "Theater needs an audience that flinches. Calm is the counter.",
     theirLine: "Take it or leave it. That's final, and I need your answer now.",
     tactic: "Take-it-or-leave-it theater", trap: "Answering pressure with pressure, or caving to end the discomfort, both cost you. A real final offer survives a night of thought.",
+    principle: "Silence and time: a pause is an answer too. Nothing true needs your panic to protect it.",
     model: "I understand. If that is truly final, I'll take the time to decide well and answer in writing. A good deal tomorrow is still a good deal." },
   { moment: "\"Throw that in and we have a deal\"", mode: "Stay even", modeNote: "spot the move, answer straight",
     why: "The nibble comes after yes, when saying no feels like breaking the deal.",
@@ -497,11 +505,13 @@ var CARDS = [
     why: "Free work proves you work free. A small paid first task proves value.",
     theirLine: "Do the first project free as a sample. If we like it, there is plenty more work.",
     tactic: "The free-work demand", trap: "Promised future work is the oldest currency that never spends. Samples cost real hours and anchor your worth at zero.",
+    principle: "Count the cost before building: name the real price of the first step, then let them judge the finished work.",
     model: "I don't do free samples, because the work has value from day one. Start with one small paid task, judge it hard, and we grow from evidence, together." },
   { moment: "\"My partner will never approve that\"", mode: "Stay even", modeNote: "spot the move, answer straight",
     why: "An absent approver can be real, or a shield. Either way, get them in the room.",
     theirLine: "I love it, but my partner, or the board, will never approve that price.",
     tactic: "The authority bluff", trap: "Discounting for a person you have never met negotiates against a ghost, and the ghost always wants more.",
+    principle: "Answer the motive, not the surface: ask who really decides and what they truly fear, and the real conversation starts.",
     model: "That makes sense, big decisions need the right people. Let's put the scope and price in writing and get your partner in the conversation, so we solve the real concern together." },
   { moment: "\"You're the best we've seen, so...\"", mode: "Stay even", modeNote: "spot the move, answer straight",
     why: "Praise is pleasant. Praise followed by a squeeze is a setup.",
@@ -604,7 +614,45 @@ var CARDS = [
     why: "Worth is identity before it is arithmetic.",
     theirLine: "Who are you to charge that kind of money?",
     tactic: "The worth attack (values and identity)", trap: "Values-based selling starts at identity: proud of the product, clear on worth, empathetic and strong. Defending your biography begs. Stating worth and offering a judged first step stands.",
+    principle: "Truth without contempt: state who you are and what the work is worth, warmly, and let the fruit be judged.",
     model: "Fair question. I am proud of this work, my worth is not up for auction, and the price reflects the outcome. Start small, judge it hard, and decide from evidence." }
+  ,
+  { moment: "\"Are you in this for the money, or to help people?\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "Either-or traps force a false choice. Honest work can serve people and be paid for.",
+    theirLine: "Answer plainly: are you in this for the money, or to help people?",
+    tactic: "The either-or trap", trap: "Both answers inside their frame lose: money sounds greedy, help sounds like free work. Refuse the false choice and ask about the outcome they actually need.",
+    principle: "Reframing a trap question: Jesus was handed either-or questions meant to corner him and answered by separating what the question had tangled together.",
+    model: "Fair question, and it is not either or. I help people well and I charge honestly for the work. Help me understand the outcome you need, and we will check fit from there." },
+  { moment: "\"Who gave you the right to advise owners?\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "An authority challenge wants a credential defense. Fruit and a judged first step answer better.",
+    theirLine: "Who gave you the right to tell owners how to run their businesses?",
+    tactic: "The authority challenge", trap: "Listing titles and years accepts their courtroom. Authority in honest work is shown in results a buyer can judge, not claimed in an argument.",
+    principle: "Question for question: when his authority was challenged, Jesus asked a question back and let the challengers reveal their own motive.",
+    model: "I understand the guard behind that. Nobody handed me a right over your business, and I will not pretend otherwise. Start small, judge the work hard, and decide from evidence." },
+  { moment: "\"Isn't this really about selling your program?\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "A motive test in front of others. A plain yes, with limits, disarms it.",
+    theirLine: "Be honest with everyone here. Isn't this really about selling your program?",
+    tactic: "The motive test", trap: "Denying the obvious, or shrinking from it, reads as hiding. Owning your interest plainly, and your willingness to say not a fit, is the trust signal.",
+    principle: "Let your yes be yes: say the true thing in one sentence, with nothing added to protect yourself.",
+    model: "Yes, I sell my work, and I am proud of it. I also tell owners plainly when we are not a fit. Thank you for asking it out loud, because fit is the real question here." },
+  { moment: "\"Yes or no: will this double my sales?\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "A gotcha yes-or-no demands a promise no honest person can make.",
+    theirLine: "No speeches. Yes or no: will this double my sales?",
+    tactic: "The public gotcha", trap: "Yes is a lie, no alone sounds weak, and both accept a frame built to trap you. Name the honest unknown and return to what can be judged.",
+    principle: "Truth without contempt: refuse the loaded frame, keep the person respected, and point to the real reasons a result would or would not come.",
+    model: "That makes sense to want, and I will not promise what I do not control. Here is what I can do, in writing, and a first step you can judge. What would need to be true on your side for growth to follow?" },
+  { moment: "\"Who exactly do you help?\"", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "A category answer can miss the person. A true picture often lands where a definition cannot.",
+    theirLine: "Give me the rule. Who exactly do you help, and who do you turn away?",
+    tactic: "The category demand", trap: "Arguing definitions keeps the conversation abstract. A short true story of the owner in front of you shows the standard better than a policy list.",
+    principle: "The story reframe: asked who counts as a neighbor, Jesus answered with a story that moved the question from category to conduct.",
+    model: "Thank you for asking. Picture the owner who is good at the work, carrying every decision alone, done being invisible. That owner I help, and I turn away work I cannot do well. Does that picture fit your situation?" },
+  { moment: "Silence after you state your price", mode: "Stay even", modeNote: "spot the move, answer straight",
+    why: "Silence pressures the person who fills it. Often that is the seller, discounting against nobody.",
+    theirLine: "(They say nothing. Twenty seconds pass. The room waits for you to soften the price.)",
+    tactic: "The silence squeeze", trap: "Filling silence with concessions negotiates against yourself. A calm pause, then one honest question, lets them show the real concern.",
+    principle: "Silence: sometimes the strongest answer is a pause that lets the truth in the room do its work.",
+    model: "Take your time. I understand this is a real decision. What part needs a closer look before you decide?" }
 
 ];
 
@@ -850,7 +898,8 @@ function scoreAttempt(){
   var tw = document.getElementById("tacticWrap");
   if (currentCard.tactic){
     tw.style.display = "block";
-    document.getElementById("tacticText").innerHTML = "<span class='tname'>" + escapeHtml(currentCard.tactic) + ".</span> " + escapeHtml(currentCard.trap);
+    document.getElementById("tacticText").innerHTML = "<span class='tname'>" + escapeHtml(currentCard.tactic) + ".</span> " + escapeHtml(currentCard.trap) +
+      (currentCard.principle ? "<div class='principle'><strong>The older pattern:</strong> " + escapeHtml(currentCard.principle) + "</div>" : "");
     document.getElementById("modelText").textContent = currentCard.model;
   } else { tw.style.display = "none"; }
   document.getElementById("highlightedText").innerHTML = highlightFear(text);
