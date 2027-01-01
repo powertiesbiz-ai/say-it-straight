@@ -143,6 +143,7 @@
       <button class="btn btn-primary" id="startBtn">Speak: today's drill</button>
       <button class="btn btn-quiet" id="writeBtn">Write: rewrite it strong</button>
       <button class="btn btn-quiet" id="trainBtn">Train: spot the manipulation</button>
+      <button class="btn btn-quiet" id="askBtn">Ask first: understand before you pitch</button>
       <p class="privacy">Nothing you say or write is recorded or sent anywhere. Scoring happens on this device, and your scores stay on this device.</p>
     </div>
 
@@ -159,6 +160,7 @@
       <p><span class="k">Tact words:</span> choose them. They help a hard truth land without a fight.</p>
       <p><span class="k">Truth words:</span> required. An honest estimate names what is not known yet.</p>
       <p><span class="k">Stay even:</span> some questions are power moves dressed as questions. Name the move to yourself, refuse the frame, never refuse the person. Proud of your product, clear on your worth, warm and unmoved.</p>
+      <p><span class="k">Ask first:</span> understand the person before you talk about the product. Ask the better question, name the fear or hesitation with respect, and let them decide with open eyes. No covert control, ever.</p>
       <p><span class="k">Eye level:</span> nobody in the room is more important than you. Respect the title, honor the time, and speak as a peer. Integrity kept small is steady, never submissive.</p>
       <p><span class="k">Write it strong:</span> weak writing apologizes for the price, begs for a meeting, and ends with no next step. Strong writing names the specific thing, states the price plainly, and asks for one clear action. Same worth, on paper.</p>
       <p><span class="k">The older pattern:</span> a hard question often deserves a better question back, one that finds the real reason under the surface. Watch for it in the teaching after each drill.</p>
@@ -310,6 +312,16 @@ var RESPECT_MARKERS = [
   "i am proud", "my worth", "stand behind", "peer", "partner",
   "i will be direct", "plainly", "with respect"
 ];
+var MANIPULATIVE_PHRASES = [
+  "lower your guard", "without noticing", "without them noticing", "make them think",
+  "make it their idea", "you would be foolish", "you'd be foolish", "don't you want",
+  "do you not want", "everyone is doing it", "everyone else is", "limited time",
+  "act now", "sign today or", "price expires", "you need this", "trust me on this",
+  "imagine how bad", "you don't want to be left", "let me think for you",
+  "i know what you really want", "what will it take to get you", "close them",
+  "handle the objection", "overcome the objection", "make the skeptic back",
+  "win over the loudest", "own the room", "mirror them", "lead them without"
+];
 var TRUTH_MARKERS = [
   "the unknown is", "based on", "as of now", "depends on",
   "right now", "estimate", "expected"
@@ -349,10 +361,13 @@ function analyze(text, mode){
   var truth = findMatches(trimmed, TRUTH_MARKERS);
   var isWrite = (mode === "Write strong");
   var isEye = (mode === "Eye level");
-  var giveIn = (mode === "Stay even") ? findMatches(trimmed, GIVE_IN_PHRASES)
+  var isAsk = (mode === "Ask first");
+  var giveIn = isAsk ? findMatches(trimmed, MANIPULATIVE_PHRASES.concat(GIVE_IN_PHRASES))
+             : (mode === "Stay even") ? findMatches(trimmed, GIVE_IN_PHRASES)
              : isEye ? findMatches(trimmed, GIVE_IN_PHRASES.concat(GROVEL_PHRASES))
              : isWrite ? findMatches(trimmed, GIVE_IN_PHRASES.concat(GIVE_IN_WRITE).concat(GROVEL_PHRASES)) : [];
-  var steady = (mode === "Stay even") ? findMatches(trimmed, STEADY_MARKERS)
+  var steady = isAsk ? findMatches(trimmed, STEADY_MARKERS)
+             : (mode === "Stay even") ? findMatches(trimmed, STEADY_MARKERS)
              : isEye ? findMatches(trimmed, STEADY_MARKERS.concat(RESPECT_MARKERS))
              : isWrite ? findMatches(trimmed, STEADY_MARKERS.concat(STEADY_WRITE).concat(RESPECT_MARKERS)) : [];
   var hasCta = !isWrite || findMatches(trimmed, STEADY_WRITE).length > 0;
@@ -362,7 +377,9 @@ function analyze(text, mode){
   if (endedAsQuestion && isStraightMode(mode)) directness -= 10;
   if (directness < 0) directness = 0;
   if (!hasCta) directness = Math.max(0, directness - 12);
-  var empathy = ((mode === "Stay even" || isWrite || isEye) ? 55 : 40) + 15 * tact.length;
+  var askedQuestion = trimmed.indexOf("?") >= 0;
+  if (isAsk && !askedQuestion) directness = Math.max(0, directness - 30);
+  var empathy = ((mode === "Stay even" || isWrite || isEye || isAsk) ? 55 : 40) + 15 * tact.length;
   if (empathy > 100) empathy = 100;
 
   var verdict;
@@ -374,7 +391,19 @@ function analyze(text, mode){
   else verdict = "Hiding, and they can tell.";
 
   var guidance = "";
-  if (isEye){
+  if (isAsk){
+    if (giveIn.length > 0){
+      guidance = "That leaned on pressure or covert control: " + giveIn.join(", ") + ". Ask first means open eyes. Name the fear or hesitation with respect, ask the better question, and let them choose. Product last, or not at all.";
+    } else if (!askedQuestion){
+      guidance = "You pitched or declared before you understood. Ask first: one better question about what they fear, why they hesitate, or what happened before. Understand them before the product enters the room.";
+    } else if (fear.length > 0){
+      guidance = "Good question, but " + fear.length + " fear word" + (fear.length === 1 ? "" : "s") + " softened it. Empathy is not apology. Ask it plainly and warmly.";
+    } else if (empathy < 60){
+      guidance = "You asked. Now warm it: name what you hear them carrying before the question, so they feel understood, not interrogated.";
+    } else {
+      guidance = "Ask first, done right. You understood before you pitched, named the real concern, and left the decision with them. That is empathy with a spine.";
+    }
+  } else if (isEye){
     if (giveIn.length > 0){
       guidance = "You shrank: " + giveIn.join(", ") + ". Respect their title, never rent out your worth. Integrity kept small is not submissive, it is steady. Say it again at eye level, warm and equal.";
     } else if (fear.length > 0){
@@ -849,6 +878,88 @@ var CARDS = [
     model: "Thank you for guarding his calendar, I respect that work. Purpose in one line: a twenty minute fit check on the follow-up system costing his team quotes. Reply with Tuesday or Thursday and I send the invite, with the agenda attached." }
 
 
+  ,
+  { moment: "Read the person, not the script", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "Reading them first means learning what they carry, not hunting for a lever. Their history explains their hesitation.",
+    theirLine: "We have tried things like this before.",
+    tactic: "Ask what happened before", trap: "Pitching over a past burn tells them you did not hear it. The honest version asks what failed, what it cost, and what they fear repeating, before any product talk.",
+    model: "I hear you, and thank you for saying it plainly. Help me understand what happened last time, because I do not want to sell you a repeat of it. What part still worries you?" },
+  { moment: "Ask who else carries the decision", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "The decider is not a target to get around. Other people carry the risk, and their concerns deserve a hearing.",
+    theirLine: "I like it. Send me a proposal.",
+    tactic: "Bring the real deciders in openly", trap: "Going around people breeds a quiet no later. Ask who feels the cost if it goes wrong and invite that concern into the open.",
+    model: "That makes sense, and I appreciate it. Help me understand who else feels the cost if this goes wrong, because I want their real concern heard before I propose anything. Who should be in that conversation together?" },
+  { moment: "Ask what the money has to protect", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "Who controls the money matters less than what the money is guarding. Budget fear is usually cash fear, named or not.",
+    theirLine: "Price is the main thing for us.",
+    tactic: "Name the budget fear", trap: "Discounting answers a fear you have not understood. Ask what the money must protect this quarter and what safe approval looks like.",
+    model: "Fair question, and I hear you. Help me understand what the money has to protect this quarter, because a price without that context helps nobody. What would make this feel safe to approve?" },
+  { moment: "Check a big claim kindly", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "A bluff, theirs or a competitor's, is checked with evidence, not accusation. Curiosity keeps the door open.",
+    theirLine: "Your competitor promised double the results.",
+    tactic: "Ask for the claim in writing", trap: "Calling them a liar or matching an unverified promise both lose. Ask what was promised, in writing, and compare scope together.",
+    model: "Thank you for telling me plainly. Help me understand what they promised in writing, because I will not match a claim I cannot verify. Can we look at the scope together?" },
+  { moment: "Hear the soft no in \u201cinteresting\u201d", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "Interesting often means a concern has no words yet. Paper sent over an unnamed hesitation dies unread.",
+    theirLine: "Interesting. Send me some information.",
+    tactic: "Ask what feels off", trap: "Sending the packet obeys the words and misses the person. Name the hesitation gently and ask for the part they are not sold on.",
+    model: "I appreciate that, and I hear a hesitation under it. Help me understand what feels off, because sending paper over a real concern wastes your time. What is the part you are not sold on?" },
+  { moment: "Hold your thought, honor theirs", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "Interruptions usually carry a fear that will not wait. You can finish your sentence and still make room for theirs.",
+    theirLine: "Wait, wait. We already have a system for that.",
+    tactic: "Finish one thought, then stay on theirs", trap: "Talking over them or surrendering the floor both skip the real concern. Acknowledge it, finish briefly, then ask what sits behind the interruption.",
+    model: "I hear you, and that point matters. Help me understand the concern behind it, because I want to answer the real thing. Can I finish this one thought, then we stay on yours together?" },
+  { moment: "Match their pace, be safe to talk to", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "Mirroring someone to lower their guard is covert control, and it is out. Matching pace openly, so a guarded person feels safe, is respect.",
+    theirLine: "I am fine. Everything is handled.",
+    tactic: "Safety, not a trick", trap: "Copying their words and posture to slip past their guard treats them as a lock to pick. Slow down, respect the guard, and ask what handled costs them each week.",
+    model: "That makes sense, and I respect that. Help me understand what handled costs you each week, because fine can still be expensive. Where does it pinch most?" },
+  { moment: "Let them own what they truly choose", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "Making it their idea by planting it is manipulation. Letting people name what they would choose, and honoring that, is leadership.",
+    theirLine: "I do not know if my team will use it.",
+    tactic: "Ask what they would choose willingly", trap: "Planting your idea so they think it was theirs steals their judgment. Ask what the team needs to choose it willingly. Forced tools die unused.",
+    model: "I hear you, and thank you for naming it. Help me understand what your team would need to choose this willingly, because forced tools die. What would they ask for first?" },
+  { moment: "Lead openly, show your reasoning", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "Leading without them noticing is out. Open leadership states the recommendation and the why, then invites their correction.",
+    theirLine: "What do you recommend we do?",
+    tactic: "Recommend in the open", trap: "Steering people who do not know they are being steered breaks trust when they notice, and they notice. Show the reasoning and ask where it does not fit.",
+    model: "Fair question. I appreciate you asking. Here is my recommendation and why, plainly, because you should see my reasoning before you decide. What part of that does not fit your world?" },
+  { moment: "Invite the skeptic's test", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "A skeptic is not an enemy to convert. Their doubt names the proof that would matter, if you ask.",
+    theirLine: "This sounds like sales talk to me.",
+    tactic: "Ask what proof would count", trap: "Arguing with a skeptic hardens them. Thank them, name trust as the issue, and ask what small test they would judge fairly.",
+    model: "It sounds like trust is the real issue, and I respect that. Help me understand what proof would count for you, because I would rather meet your test than argue. What small step could we judge together?" },
+  { moment: "Hear the loudest voice's fear", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "The loudest person in the room is often carrying the oldest failure. Winning over them starts with hearing it.",
+    theirLine: "This will never work here. We tried it.",
+    tactic: "Ask what failure they picture", trap: "Out-talking the loud voice wins the minute and loses the room. Thank them for saying it aloud and ask what happened before that must not repeat.",
+    model: "I hear you, and thank you for saying it out loud. Help me understand what failure you are picturing, because that picture matters. What happened here before that we must not repeat?" },
+  { moment: "Name your price, then ask about the risk", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "Naming price without blinking is steadiness, not a stare-down. After the number, ask what risk it raises.",
+    theirLine: "So what does it cost?",
+    tactic: "Price plainly, fear next", trap: "Flinching, discounting, or daring them to blink all skip the person. State the price, then ask what would need to be true for it to feel safe.",
+    model: "Fair question. The price is five thousand dollars, because the outcome is worth it. I hear that number land, so help me understand what risk it raises for you. What would need to be true for it to feel safe?" },
+  { moment: "Let silence breathe, then ask", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "Silence after a price is thinking, not a weapon. Let it breathe, then ask what they are weighing.",
+    theirLine: "(Silence, after you state your price.)",
+    tactic: "Silence with respect", trap: "Filling silence with concessions negotiates against yourself. Using silence to pressure them is control. Wait, then invite the concern into words.",
+    model: "Take your time. I understand this is a real decision, and no pressure from me. Help me understand what you are weighing, because I would rather hear the concern than guess. What part needs a closer look?" },
+  { moment: "Ask what the maybe is protecting", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "Maybe next quarter can be real timing or plain fear. A better question tells you which, without cornering them.",
+    theirLine: "Maybe next quarter would be better.",
+    tactic: "Test timing with respect", trap: "Turning maybe into when by pressure manufactures a yes that collapses. Ask what next quarter fixes that today does not, and honor a real answer.",
+    model: "That makes sense, and I appreciate the honesty. Help me understand what next quarter fixes that today does not, because timing can be real or it can be fear. What has to change first?" },
+  { moment: "Bring your boss a question, not a pitch", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "Making your boss listen starts with understanding their load. Ask where the week leaks before proposing anything.",
+    theirLine: "We are too busy for new systems.",
+    tactic: "Ask about their burden first", trap: "Pitching a system to an overloaded boss sounds like more work. Ask which busy work they would remove first. Empathy opens ears that arguments close.",
+    model: "I hear you, and I respect the load your team carries. Help me understand which busy work you would remove first, because I am not asking for more hours. Where does the week leak most?" },
+  { moment: "Be calm in the room, ask the room", mode: "Ask first", modeNote: "understand before you pitch",
+    why: "Owning the room is not dominating it. Calm presence plus a fair question earns the room's judgment.",
+    theirLine: "Who are you to tell us how to run this?",
+    tactic: "Presence without dominance", trap: "Performing confidence to control a room reads as salesmanship. State why you are there, then ask what test the room would judge fairly.",
+    model: "Fair question, and thank you for asking it plainly. I am here because the follow-up gap costs owners every week. Help me understand what you need to see to judge me fairly, together, on evidence. What test matters most to this room?" }
+
 ];
 
 var STREAK_KEY = "powerties-games:streak:say-it-straight";
@@ -885,7 +996,7 @@ function fillCard(prefix, card){
   document.getElementById(prefix + "ModeNote").textContent = card.modeNote ? "(" + card.modeNote + ")" : "";
   document.getElementById(prefix + "Moment").textContent = card.moment;
   document.getElementById(prefix + "Why").textContent = card.why;
-  document.getElementById(prefix + "StarterLabel").textContent = card.weak ? "WEAK VERSION. REWRITE IT STRONG" : (card.theirLine ? "THEY SAY. ANSWER OUT LOUD, EVEN AND WARM" : "START HERE, THEN MAKE IT YOURS");
+  document.getElementById(prefix + "StarterLabel").textContent = card.weak ? "WEAK VERSION. REWRITE IT STRONG" : (card.theirLine ? (card.mode === "Ask first" ? "THEY SAY. ASK BEFORE YOU PITCH" : "THEY SAY. ANSWER OUT LOUD, EVEN AND WARM") : "START HERE, THEN MAKE IT YOURS");
   document.getElementById(prefix + "Starter").textContent = card.weak ? card.weak : (card.theirLine ? "\u201C" + card.theirLine + "\u201D" : card.starter);
   if (prefix === "drill"){
     var isWrite = card.mode === "Write strong";
@@ -1103,8 +1214,8 @@ function scoreAttempt(){
   document.getElementById("againBtn").textContent = currentCard.mode === "Write strong" ? "Rewrite it again" : "Say it again";
   if (currentCard.tactic){
     tw.style.display = "block";
-    document.getElementById("tacticHead").textContent = currentCard.mode === "Write strong" ? "The principle" : "The move you just faced";
-    document.getElementById("modelHead").textContent = currentCard.mode === "Write strong" ? "A strong version" : "A straight answer";
+    document.getElementById("tacticHead").textContent = currentCard.mode === "Write strong" ? "The principle" : (currentCard.mode === "Ask first" ? "The honest version" : "The move you just faced");
+    document.getElementById("modelHead").textContent = currentCard.mode === "Write strong" ? "A strong version" : (currentCard.mode === "Ask first" ? "A better question first" : "A straight answer");
     document.getElementById("tacticText").innerHTML = "<span class='tname'>" + escapeHtml(currentCard.tactic) + ".</span> " + escapeHtml(currentCard.trap) +
       (currentCard.principle ? "<div class='principle'><strong>The older pattern:</strong> " + escapeHtml(currentCard.principle) + "</div>" : "");
     document.getElementById("modelText").textContent = currentCard.model;
@@ -1132,7 +1243,16 @@ function scoreAttempt(){
 }
 
 document.getElementById("trainBtn").addEventListener("click", function(){
-  var pool = CARDS.filter(function(c){ return c.mode === "Stay even" || c.mode === "Eye level"; });
+  var pool = CARDS.filter(function(c){ return c.mode === "Stay even" || c.mode === "Eye level" || c.mode === "Ask first"; });
+  currentCard = pool[Math.floor(Math.random() * pool.length)];
+  cardAttempts = [];
+  fillCard("drill", currentCard);
+  document.getElementById("transcript").value = "";
+  document.getElementById("micNote").textContent = "";
+  show("drillView");
+});
+document.getElementById("askBtn").addEventListener("click", function(){
+  var pool = CARDS.filter(function(c){ return c.mode === "Ask first"; });
   currentCard = pool[Math.floor(Math.random() * pool.length)];
   cardAttempts = [];
   fillCard("drill", currentCard);
